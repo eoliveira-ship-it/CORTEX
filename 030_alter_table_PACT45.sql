@@ -60,18 +60,19 @@ COMMENT ON COLUMN CREDIT_P3.IND_ELIGIBILITE IS 'P3C 634 - Indicateur eligibilite
 COMMENT ON COLUMN CREDIT_P3.DT_FIN_DIFF_AMORT IS 'P3C 22.22 - Date de fin du differe d''amortissement - alimentee par OPE_OPERATION.DT_FIN_MRTR de BTR';
 
 --------------------------------------------------------------------------------
--- La DDR_ENVOI_TIERS est du SASDDR, pas du DDR : le schema est a
--- confirmer avant de decommenter. Elle ne se historise pas dans le HCRR
--- (le pack_histo_crr n a pas de HIS_DDR_ENVOI_TIERS).
+-- Le SFG ecrit "DDR_ENVOI_TIERS du SASDDR" : le schema est SASNOTES.
+-- Elle ne se historise pas dans le HCRR (le pack_histo_crr n a pas de
+-- HIS_DDR_ENVOI_TIERS), donc elle ne figure pas dans le 745.
 --------------------------------------------------------------------------------
--- -- SASDDR.DDR_ENVOI_TIERS
--- ALTER TABLE SASDDR.DDR_ENVOI_TIERS ADD
--- (
---     DT_CHGT_IND_PRES_ARR   DATE,
---     DT_CHGT_IND_UTP        DATE
--- );
---
--- COMMENT ON COLUMN SASDDR.DDR_ENVOI_TIERS.DT_CHGT_IND_PRES_ARR IS 'C2 14.1.1 - Date de changement d''etat de l''indicateur de presence evenement de defaut Arrieres';
--- COMMENT ON COLUMN SASDDR.DDR_ENVOI_TIERS.DT_CHGT_IND_UTP IS 'C2 14.2.1 - Date de changement d''etat de l''indicateur de presence Unlikely to pay (UTP)';
---
+
+-- SASNOTES.DDR_ENVOI_TIERS
+ALTER TABLE SASNOTES.DDR_ENVOI_TIERS ADD
+(
+    DT_CHGT_IND_PRES_ARR   DATE,
+    DT_CHGT_IND_UTP        DATE
+);
+
+COMMENT ON COLUMN SASNOTES.DDR_ENVOI_TIERS.DT_CHGT_IND_PRES_ARR IS 'C2 14.1.1 - Date de changement d''etat de l''indicateur de presence evenement de defaut Arrieres';
+COMMENT ON COLUMN SASNOTES.DDR_ENVOI_TIERS.DT_CHGT_IND_UTP IS 'C2 14.2.1 - Date de changement d''etat de l''indicateur de presence Unlikely to pay (UTP)';
+
 COMMIT;
