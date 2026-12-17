@@ -143,6 +143,49 @@ def do_pack():
     return out
 
 
+def esqueleto():
+    """O CRR_10A recebe o que SAI do CRR_2A, e o CRR_2A purga-se a seguir.
+
+    Nao e detalhe de estilo. A primeira versao desta procedure lia a tabela de
+    recepcao duas vezes e nunca purgava o CRR_2A: o mes corrente ficava nas duas
+    tabelas e a de "2 anos" guardava 10. Medido no pack_histo_crr.sql de
+    producao: das 76 procedures que enchem o CRR_10A, 73 leem o CRR_2A.HIS_<T>,
+    e filtram por purge_2ans.
+    """
+    linhas = ls(PACK_OUT)
+    i = next((n for n, l in enumerate(linhas)
+              if l.strip().startswith('PROCEDURE %s IS' % PROCEDURE)), None)
+    if i is None:
+        return ['nao achei a PROCEDURE %s em %s' % (PROCEDURE, PACK_OUT)]
+    j = next(n for n in range(i, len(linhas))
+             if linhas[n].strip() == 'END %s;' % PROCEDURE)
+    corpo = [l.strip() for l in linhas[i:j]]
+    junto = ' '.join(corpo)
+    out = []
+    exigido = [
+        ('o CRR_2A le a tabela de recepcao',
+         'FROM CRR.%s;' % TAB in corpo),
+        ('o CRR_10A le o CRR_2A, nao a recepcao',
+         'FROM CRR_2A.%s' % HIS in corpo),
+        ('o CRR_10A so leva o que passou dos 2 anos',
+         junto.count('WHERE DT_ARRETE < add_months(g_dt_arrete,'
+                     ' -g_nb_mois_purge_2ans);') == 2),
+        ('a purga dos 7 anos esta no CRR_10A',
+         'DELETE FROM CRR_10A.%s' % HIS in corpo),
+        ('a purga dos 2 anos esta no CRR_2A',
+         'DELETE FROM CRR_2A.%s' % HIS in corpo),
+        ('o rejeu limpa o arrete em curso',
+         'DELETE CRR_2A.%s WHERE DT_ARRETE = g_dt_arrete;' % HIS in corpo),
+    ]
+    for texto, ok in exigido:
+        out.append(('OK ' + texto) if ok else
+                   ('o esqueleto falha em: %s' % texto))
+    if 'FROM CRR.%s;' % TAB in corpo and corpo.count('FROM CRR.%s;' % TAB) != 1:
+        out.append('a tabela de recepcao e lida %d vezes, esperava 1'
+                   % corpo.count('FROM CRR.%s;' % TAB))
+    return out
+
+
 def so_acrescentos(origem, nosso):
     """Nenhuma linha da origem desapareceu nem mudou, e os acentos mantem-se."""
     a, b = ls(origem), ls(nosso)
@@ -218,7 +261,14 @@ def main():
     else:
         print('   le a %s e escreve o %s' % (TAB, FLUXO))
 
-    print('5) os dois ficheiros de producao, intactos')
+    print('5) o esqueleto da procedure, como as outras 180')
+    for msg in esqueleto():
+        if msg.startswith('OK '):
+            print('   %s' % msg[3:])
+        else:
+            mal(msg)
+
+    print('6) os dois ficheiros de producao, intactos')
     for o, n in ((SPOOL, SPOOL_OUT), (PACK, PACK_OUT)):
         mais, erro = so_acrescentos(o, n)
         if erro:

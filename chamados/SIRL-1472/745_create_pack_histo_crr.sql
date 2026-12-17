@@ -29509,21 +29509,18 @@ PROCEDURE p_histo_eng_corp_p1_bis IS
     l_position varchar2(20);
 
 BEGIN
-    -- rejeu : une deuxieme passe dans le mois ne doit pas doubler
-    l_position := 'SI REJEU';
+    --rejeu
     DELETE CRR_2A.HIS_ENG_CORP_P1_BIS WHERE DT_ARRETE = g_dt_arrete;
     COMMIT;
-    DELETE CRR_10A.HIS_ENG_CORP_P1_BIS WHERE DT_ARRETE = g_dt_arrete;
-    COMMIT;
 
-    -- purge de la table d historique
-    l_position := 'PURGE';
+    -- purge de la table d'historique 5 ans
+    l_position := 'purge 5 ans';
     DELETE FROM CRR_10A.HIS_ENG_CORP_P1_BIS
      WHERE DT_ARRETE < add_months(g_dt_arrete, -g_nb_mois_purge_7ans);
     COMMIT;
 
-    l_position := 'INSERT MOIS M';
-
+    -- historisation de l'arrete en cours
+    l_position := 'histo 2 ans';
     INSERT INTO CRR_2A.HIS_ENG_CORP_P1_BIS
     (
         ID_ENGAGEMENT,
@@ -30133,6 +30130,8 @@ BEGIN
     FROM CRR.ENG_CORP_P1_BIS;
     COMMIT;
 
+    -- historisation de l'arrete sur 5 ans
+    l_position := 'histo 5 ans';
     INSERT INTO CRR_10A.HIS_ENG_CORP_P1_BIS
     (
         ID_ENGAGEMENT,
@@ -30739,7 +30738,14 @@ BEGIN
         P1_50_3      ,
         P1_50_8      ,
         P1_50_9      
-    FROM CRR.ENG_CORP_P1_BIS;
+    FROM CRR_2A.HIS_ENG_CORP_P1_BIS
+     WHERE DT_ARRETE < add_months(g_dt_arrete, -g_nb_mois_purge_2ans);
+    COMMIT;
+
+    -- purge de la table d'historique 2 ans
+    l_position := 'purge 2 ans';
+    DELETE FROM CRR_2A.HIS_ENG_CORP_P1_BIS
+     WHERE DT_ARRETE < add_months(g_dt_arrete, -g_nb_mois_purge_2ans);
     COMMIT;
 
 EXCEPTION

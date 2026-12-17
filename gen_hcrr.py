@@ -312,23 +312,31 @@ def bloco_procedure(cols):
          '    l_position varchar2(20);',
          '',
          'BEGIN',
-         '    -- rejeu : une deuxieme passe dans le mois ne doit pas doubler',
-         "    l_position := 'SI REJEU';",
+         '    --rejeu',
          '    DELETE CRR_2A.%s WHERE DT_ARRETE = g_dt_arrete;' % HIS,
          '    COMMIT;',
-         '    DELETE CRR_10A.%s WHERE DT_ARRETE = g_dt_arrete;' % HIS,
-         '    COMMIT;',
          '',
-         '    -- purge de la table d historique',
-         "    l_position := 'PURGE';",
+         "    -- purge de la table d'historique 5 ans",
+         "    l_position := 'purge 5 ans';",
          '    DELETE FROM CRR_10A.%s' % HIS,
          '     WHERE DT_ARRETE < add_months(g_dt_arrete, -g_nb_mois_purge_7ans);',
-         '    COMMIT;',
-         '',
-         "    l_position := 'INSERT MOIS M';"]
+         '    COMMIT;']
     n = max(len(c) for c, _t, _w in cols)
-    for esq in ('CRR_2A', 'CRR_10A'):
+    # A CADEIA NAO COPIA O MES CORRENTE PARA AS DUAS TABELAS.
+    # O CRR_2A recebe o arrete em curso, vindo da tabela de recepcao; o CRR_10A
+    # recebe o que SAI do CRR_2A por idade, e so depois disso e que o CRR_2A se
+    # purga. Medido: das 76 procedures que enchem o CRR_10A, 73 leem
+    # "FROM CRR_2A.HIS_<T>" e as 73 filtram por purge_2ans. Ler duas vezes a
+    # tabela de recepcao punha o mes corrente nas duas e, sem a purga final, a
+    # tabela "2 anos" nunca largava nada.
+    for esq, fonte in (('CRR_2A', None), ('CRR_10A', 'CRR_2A.%s' % HIS)):
         L.append('')
+        if fonte is None:
+            L += ["    -- historisation de l'arrete en cours",
+                  "    l_position := 'histo 2 ans';"]
+        else:
+            L += ["    -- historisation de l'arrete sur 5 ans",
+                  "    l_position := 'histo 5 ans';"]
         L.append('    INSERT INTO %s.%s' % (esq, HIS))
         L.append('    (')
         for i, (c, _t, _w) in enumerate(cols):
@@ -337,9 +345,20 @@ def bloco_procedure(cols):
         L.append('    SELECT')
         for i, (c, _t, _w) in enumerate(cols):
             L.append('        %-*s%s' % (n, c, '' if i == len(cols) - 1 else ','))
-        L.append('    FROM CRR.%s;' % TAB)
+        if fonte is None:
+            L.append('    FROM CRR.%s;' % TAB)
+        else:
+            L.append('    FROM %s' % fonte)
+            L.append('     WHERE DT_ARRETE'
+                     ' < add_months(g_dt_arrete, -g_nb_mois_purge_2ans);')
         L.append('    COMMIT;')
     L += ['',
+          "    -- purge de la table d'historique 2 ans",
+          "    l_position := 'purge 2 ans';",
+          '    DELETE FROM CRR_2A.%s' % HIS,
+          '     WHERE DT_ARRETE < add_months(g_dt_arrete, -g_nb_mois_purge_2ans);',
+          '    COMMIT;',
+          '',
           'EXCEPTION',
           '    WHEN OTHERS THEN',
           '        ROLLBACK;',

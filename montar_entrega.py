@@ -94,6 +94,31 @@ PLANO = {
         ('030_spool_data.sql', '030_spool_data_PROD.sql'),
         ('pack_histo_crr.sql', '745_create_pack_histo_crr_PROD.sql'),
     ],
+    # AINDA NAO TEM CHAMADO. Quando o SFG PACT 4.5 virar ticket, muda-se o nome
+    # desta chave e o da pasta -- e so isso, os ficheiros sao os mesmos.
+    #
+    # ESTA ENTREGA INCLUI O 1472
+    # O spool e o package saem do 030_spool_data_1472.sql e do
+    # pack_histo_crr_1472.sql, nao dos de producao: um package e um objecto
+    # inteiro, nao se instalam duas versoes dele. Por isso vao tambem as duas
+    # bases _BASE_1472, para quem instalar poder fazer o diff contra o que o
+    # 1472 ja entregou -- e nao contra producao.
+    'SFG': [
+        # DDR
+        ('030_create_table_FPCR_CREDIT.sql', None),
+        ('030_create_table_RE_PLANPRODUIT_LIQUIDITE.sql', None),
+        ('030_create_table_RE_SEGMENT_CLI_LIQUIDITE.sql', None),
+        ('030_alter_table_PACT45.sql', None),
+        ('030_spool_data_SFG.sql', '030_spool_data.sql'),
+        # HCRR
+        ('030_create_table_SFG_HCRR.sql', None),
+        ('745_create_table_HIS_SFG.sql', None),
+        ('745_alter_table_PACT45.sql', None),
+        ('pack_histo_crr_SFG.sql', '745_create_pack_histo_crr.sql'),
+        # as bases, para o diff
+        ('030_spool_data_1472.sql', '030_spool_data_BASE_1472.sql'),
+        ('pack_histo_crr_1472.sql', '745_create_pack_histo_crr_BASE_1472.sql'),
+    ],
     'SIRL-1222': [
         ('030_spool_Extract_CRRCORP_1222.sql', '030_spool_Extract_CRRCORP_vPACT.sql'),
         ('030_spool_Extract_CRRADAP_vPACT.sql', None),
