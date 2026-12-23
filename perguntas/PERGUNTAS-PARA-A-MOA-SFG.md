@@ -1,5 +1,9 @@
 # Perguntas para a MOA — SFG PACT 4.5 V3.0
 
+> **Para enviar, usar o [`QUESTIONS-MOA-SFG-V3.0.md`](QUESTIONS-MOA-SFG-V3.0.md)**
+> — mesmas perguntas, em pt-BR e em francês, sem referências aos nossos scripts.
+> Este ficheiro é a versão de trabalho, com os ponteiros para o código.
+
 Situação em **23/12/2026**, a partir do SFG V3.0 gravado em **21/12 às 10:50**
 (o ficheiro `chamados/SFG CORTEX PACT 4.5-SFG V3.0.docx`).
 
