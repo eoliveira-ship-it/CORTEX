@@ -1,0 +1,204 @@
+# -*- coding: utf-8 -*-
+"""Gera as colunas do MERCA e preenche-as no fluxo ADAPTE -- SFG PACT 4.5 V3.0.
+
+    python gen_merca_pact45.py
+    python valida_merca_pact45.py
+
+QUAL E A "TABLE D'INTEGRATION DU FICHIER MERCA"
+----------------------------------------------
+O SFG nao lhe da o nome. Mede-se: o 030_spool_Extract_CRRADAP_vPACT.sql tem tres
+blocos, e o codigo de origem no campo 0.3 distingue-os --
+
+    bloco 01   A_BTR / ACORE    FROM A1_CRRV4_DEGRADE
+    bloco 02   A_BTR / ACORE    FROM A1_DEGRADE_AUTO
+    bloco 03   A_MERCA          FROM A1_DEGRADE_GMBH     <-- este
+
+So o 03 poe 'A_MERCA'. Logo a tabela e a A1_DEGRADE_GMBH. (O nome diz GMBH e o
+fluxo diz MERCA; e assim que esta em producao, nao se mexe.)
+
+SO SE PREENCHE O BLOCO 03
+-------------------------
+Os oito campos estao nos TRES blocos, todos como RPAD(' ', n) marcados NOVO.
+Preenche-se so o do MERCA, porque o SFG responde a pergunta em texto:
+
+    "Ces donnees ne seront pas alimentees pour les autres sources ?
+     Reponse metier: Ces donnees ne seront pas alimentees pour les autres
+     sources."
+
+AS LARGURAS JA ESTAVAM CERTAS
+-----------------------------
+Os oito RPAD vazios ja tinham exactamente a largura que o SFG pede (1, 6, 2, 20,
+12, 8, 8, 8). O RPAD mantem a largura seja qual for o valor, por isso a linha do
+fluxo NAO MUDA DE TAMANHO -- e o valida_merca_pact45.py prova-o.
+
+DOIS NOMES SAO DERIVADOS, NAO LIDOS
+-----------------------------------
+O SFG deixa o COLUMN_NAME em branco em dois dos oito. Vao marcados A CONFIRMAR:
+
+  A1 523  IND_TIERS_CONNU  -- IND_ e o prefixo que o proprio SFG usa noutro
+                              indicador (IND_DIFFAMORT, no P3C)
+  A1 500  CD_PROD_LIQ      -- e o nome que o proprio SFG da a ESTA data no
+                              FPCR 500, ja entregue na FPCR_CREDIT e na
+                              RE_PLANPRODUIT_LIQUIDITE
+"""
+import io
+import re
+import sys
+
+NL = '\r\n'
+DATA = '23/12/2026'
+VERSAO = '2026-12-23a'
+
+TABELA = 'A1_DEGRADE_GMBH'
+BASE = '030_spool_Extract_CRRADAP_vPACT.sql'
+SPOOL_OUT = '030_spool_Extract_CRRADAP_SFG.sql'
+DDL_OUT = '030_alter_table_MERCA.sql'
+MARCA = 'SFG PACT 4.5'
+
+# (codigo A1, coluna, tipo oracle, largura no fluxo, campo MERCA, coluna xls,
+#  derivado?)
+CAMPOS = [
+    ('A1 523', 'IND_TIERS_CONNU', 'VARCHAR2(1)', 1, None, None, True),
+    ('A1 2.0', 'CD_TYPE_RISQUE', 'VARCHAR2(6)', 6, 'RISKTYPE', 'AY', False),
+    ('A1 86.2', 'REF_ID_TIERS_CORP', 'VARCHAR2(2)', 2,
+     'REFERENCEOFNATIONALID', 'BA', False),
+    ('A1 86.3', 'ID_TIERS_CORP', 'VARCHAR2(20)', 20, 'NATIONALID', 'AZ', False),
+    ('A1 500', 'CD_PROD_LIQ', 'VARCHAR2(12)', 12, None, None, True),
+    ('A1 29', 'DT_ENGAGEMENT', 'DATE', 8, 'COMMITMENTDATE', 'BD', False),
+    ('A1 30', 'DT_VAL_PRIS_EFF', 'DATE', 8, 'CONTRACTVALUEDATE', 'BC', False),
+    ('A1 31', 'DT_MATURITE', 'DATE', 8, 'CONTRACTVALUEDATE', 'BC', False),
+]
+
+# O SFG diz, para o A1 523, "mettre N par defaut", e nao da regra para o A1 500.
+DEFEITO = {'IND_TIERS_CONNU': "'N'"}
+
+
+def detecta(caminho):
+    b = io.open(caminho, 'rb').read()
+    for cod in ('cp1252', 'utf-8'):
+        try:
+            b.decode(cod)
+            return cod
+        except UnicodeDecodeError:
+            pass
+    raise SystemExit('nao sei a codificacao de %s' % caminho)
+
+
+def ddl():
+    r = '-' * 80
+
+    def l(t):
+        return '-- ' + t + ' ' * max(1, 75 - len(t)) + '--'
+
+    L = [r, '-- CAL-Version : 1.0' + ' ' * 57 + '--', r, r,
+         l('Script        : %s' % DDL_OUT),
+         l("Objet         : Colonnes MERCA du flux CRR ADAPTE - SFG PACT 4.5"),
+         l(''),
+         l('Type          : Script ALTER TABLE Oracle'),
+         r,
+         l('Domaine       : RINT'),
+         l('Application   : 030  - Declarations Des Risques'),
+         r,
+         l('Creation      : le %s par KLx Risque' % DATA),
+         l(''),
+         l('Modifications'),
+         l('-------------'),
+         l('%s CUNHAVI : SFG PACT 4.5 V3.0 - 8 colonnes MERCA' % DATA),
+         l(''),
+         l('GENERE por gen_merca_pact45.py -- VERSAO %s' % VERSAO),
+         l('NAO EDITAR A MAO: correr o gerador outra vez.'),
+         r, '',
+         '-- A %s e a tabela de integracao do ficheiro MERCA: e a unica dos' % TABELA,
+         "-- tres blocos do fluxo ADAPTE que poe 'A_MERCA' no campo 0.3.",
+         '--',
+         '-- As larguras batem com os RPAD que ja estao no spool, vazios.',
+         '-' * 80, '']
+    n = max(len(c) for _a, c, _t, _w, _m, _x, _d in CAMPOS)
+    L.append('ALTER TABLE %s ADD' % TABELA)
+    L.append('(')
+    for i, (a1, col, tipo, larg, mf, xls, deriv) in enumerate(CAMPOS):
+        virg = ',' if i < len(CAMPOS) - 1 else ''
+        nota = '%s, %d car.' % (a1, larg)
+        if deriv:
+            nota += ' -- NOME A CONFIRMAR: o SFG deixa-o em branco'
+        L.append('    %-*s %-12s%s   -- %s' % (n, col, tipo, virg, nota))
+    L.append(');')
+    L.append('')
+    for a1, col, _t, _w, mf, xls, deriv in CAMPOS:
+        if mf:
+            txt = '%s - do campo %s do ficheiro MERCA (coluna %s)' % (a1, mf, xls)
+        else:
+            txt = '%s' % a1
+        L.append("COMMENT ON COLUMN %s.%s IS '%s';" % (TABELA, col, txt))
+    L += ['COMMIT;', '',
+          '-- A CONFIRMAR COM A MOA',
+          '--   1. O SFG da DUAS VEZES o mesmo campo do ficheiro MERCA:',
+          '--      a DT_VAL_PRIS_EFF (A1 30) e a DT_MATURITE (A1 31) apontam',
+          '--      ambas para CONTRACTVALUEDATE, coluna BC. Uma esta errada;',
+          '--      a DT_MATURITE devia apanhar a data de vencimento.',
+          '--   2. Os nomes IND_TIERS_CONNU e CD_PROD_LIQ sao derivados: o SFG',
+          '--      deixa o COLUMN_NAME em branco nesses dois.',
+          '--   3. O SFG nao da regra de alimentacao para o A1 500 -- diz',
+          '--      "RG en cours de revue par le metier".',
+          '']
+    return L
+
+
+def expressao(col, tipo, larg):
+    """Segue o padrao do proprio ficheiro, que ja usa TRANSLATE e NVL."""
+    if tipo == 'DATE':
+        return ("RPAD(TRANSLATE( NVL(to_char(C_ENR.%s, 'YYYYMMDD'), ' '), "
+                "';', '.'), %d )" % (col, larg))
+    d = DEFEITO.get(col, "' '")
+    return ("RPAD(TRANSLATE( NVL(C_ENR.%s, %s), ';', '.'), %d )"
+            % (col, d, larg))
+
+
+def main():
+    cod = detecta(BASE)
+    linhas = io.open(BASE, encoding=cod, newline='').read().split('\n')
+
+    # onde comeca o bloco do MERCA, e onde acaba
+    ini = [i for i, l in enumerate(linhas) if "RPAD( 'A_MERCA'" in l]
+    if len(ini) != 1:
+        raise SystemExit('esperava 1 bloco A_MERCA, achei %d' % len(ini))
+    ini = ini[0]
+    fim = next(i for i, l in enumerate(linhas)
+               if i > ini and l.startswith('FROM'))
+    print('   bloco do MERCA: linhas %d a %d' % (ini + 1, fim + 1))
+
+    por_a1 = {a1: (c, t, w) for a1, c, t, w, _m, _x, _d in CAMPOS}
+    feitos = []
+    for i in range(ini, fim):
+        m = re.match(r"^(\s*)RPAD\(' ', (\d+)\)\|\|';'\|\|(\s*)-- (A1 [\d.]+)"
+                     r"(\s+)NOVO\s*$", linhas[i])
+        if not m:
+            continue
+        a1 = m.group(4)
+        if a1 not in por_a1:
+            continue
+        col, tipo, larg = por_a1[a1]
+        if int(m.group(2)) != larg:
+            raise SystemExit('%s: o spool tem %s car. e o SFG pede %d'
+                             % (a1, m.group(2), larg))
+        linhas[i] = ("%s%s||';'||%s-- %s%s%s"
+                     % (m.group(1), expressao(col, tipo, larg), m.group(3),
+                        a1, m.group(5), MARCA))
+        feitos.append((a1, col))
+
+    if len(feitos) != len(CAMPOS):
+        raise SystemExit('preenchi %d dos %d campos' % (len(feitos), len(CAMPOS)))
+
+    io.open(SPOOL_OUT, 'w', encoding=cod, newline='').write('\n'.join(linhas))
+    for a1, col in feitos:
+        print('      %-9s -> %s' % (a1, col))
+
+    L = ddl()
+    io.open(DDL_OUT, 'w', encoding='cp1252', newline='').write(NL.join(L) + NL)
+    print('   %-42s %d linhas, %d colunas' % (DDL_OUT, len(L), len(CAMPOS)))
+    print('   %-42s (%s, como a origem)' % (SPOOL_OUT, cod))
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

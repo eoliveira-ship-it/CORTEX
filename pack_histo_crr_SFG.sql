@@ -384,6 +384,10 @@ create or replace PACKAGE pack_histo_crr AS
     PROCEDURE p_histo_fpcr_credit; -- SFG PACT 4.5
     PROCEDURE p_histo_re_planprod_liq; -- SFG PACT 4.5
     PROCEDURE p_histo_re_segment_cli_liq; -- SFG PACT 4.5
+    PROCEDURE p_histo_rs_diff_amortiss; -- SFG PACT 4.5
+    PROCEDURE p_histo_rs_pres_recouv; -- SFG PACT 4.5
+    PROCEDURE p_histo_rs_type_recouv; -- SFG PACT 4.5
+    PROCEDURE p_histo_rs_statut_recouv; -- SFG PACT 4.5
 END pack_histo_crr;
 /
 
@@ -31035,6 +31039,290 @@ EXCEPTION
         pack_utilitaire_7ans.DB_TRAITE_ERREUR(SQLERRM,
             'proc p_histo_re_segment_cli_liq:'||l_position, 50074);
 END p_histo_re_segment_cli_liq;
+
+
+------------------------------------------------------
+-- nom : procedure p_histo_rs_diff_amortiss          --
+-- but : historisation de la table rs_diff_amortiss   --
+-- auteur : SFG PACT 4.5 - historisation FPCR         --
+-- entree : /                                        --
+-- retour : /                                        --
+--   GENERE por gen_sfg.py -- ne pas editer a la main  --
+------------------------------------------------------
+PROCEDURE p_histo_rs_diff_amortiss IS
+    l_position varchar2(20);
+
+BEGIN
+    --rejeu
+    DELETE CRR_2A.HIS_RS_DIFF_AMORTISS WHERE DT_ARRETE = g_dt_arrete;
+    COMMIT;
+
+    -- purge de la table d'historique 5 ans
+    l_position := 'purge 5 ans';
+    DELETE FROM CRR_10A.HIS_RS_DIFF_AMORTISS
+     WHERE DT_ARRETE < add_months(g_dt_arrete, -g_nb_mois_purge_7ans);
+    COMMIT;
+
+    -- historisation de l'arrete en cours
+    l_position := 'histo 2 ans';
+    INSERT INTO CRR_2A.HIS_RS_DIFF_AMORTISS
+    (
+        DT_ARRETE           ,
+        CODE_DIFF_AMORTISS  ,
+        LIB_DIFF_AMORTISS_FR,
+        LIB_DIFF_AMORTISS_EN
+    )
+    SELECT
+        DT_ARRETE           ,
+        CODE_DIFF_AMORTISS  ,
+        LIB_DIFF_AMORTISS_FR,
+        LIB_DIFF_AMORTISS_EN
+    FROM CRR.RS_DIFF_AMORTISS;
+    COMMIT;
+
+    -- historisation de l'arrete sur 5 ans
+    l_position := 'histo 5 ans';
+    INSERT INTO CRR_10A.HIS_RS_DIFF_AMORTISS
+    (
+        DT_ARRETE           ,
+        CODE_DIFF_AMORTISS  ,
+        LIB_DIFF_AMORTISS_FR,
+        LIB_DIFF_AMORTISS_EN
+    )
+    SELECT
+        DT_ARRETE           ,
+        CODE_DIFF_AMORTISS  ,
+        LIB_DIFF_AMORTISS_FR,
+        LIB_DIFF_AMORTISS_EN
+    FROM CRR_2A.HIS_RS_DIFF_AMORTISS
+     WHERE DT_ARRETE < add_months(g_dt_arrete, -g_nb_mois_purge_2ans);
+    COMMIT;
+
+    -- purge de la table d'historique 2 ans
+    l_position := 'purge 2 ans';
+    DELETE FROM CRR_2A.HIS_RS_DIFF_AMORTISS
+     WHERE DT_ARRETE < add_months(g_dt_arrete, -g_nb_mois_purge_2ans);
+    COMMIT;
+
+EXCEPTION
+    WHEN OTHERS THEN
+        ROLLBACK;
+        pack_utilitaire_7ans.DB_TRAITE_ERREUR(SQLERRM,
+            'proc p_histo_rs_diff_amortiss:'||l_position, 50074);
+END p_histo_rs_diff_amortiss;
+
+
+------------------------------------------------------
+-- nom : procedure p_histo_rs_pres_recouv            --
+-- but : historisation de la table rs_pres_recouvrement--
+-- auteur : SFG PACT 4.5 - historisation FPCR         --
+-- entree : /                                        --
+-- retour : /                                        --
+--   GENERE por gen_sfg.py -- ne pas editer a la main  --
+------------------------------------------------------
+PROCEDURE p_histo_rs_pres_recouv IS
+    l_position varchar2(20);
+
+BEGIN
+    --rejeu
+    DELETE CRR_2A.HIS_RS_PRES_RECOUVREMENT WHERE DT_ARRETE = g_dt_arrete;
+    COMMIT;
+
+    -- purge de la table d'historique 5 ans
+    l_position := 'purge 5 ans';
+    DELETE FROM CRR_10A.HIS_RS_PRES_RECOUVREMENT
+     WHERE DT_ARRETE < add_months(g_dt_arrete, -g_nb_mois_purge_7ans);
+    COMMIT;
+
+    -- historisation de l'arrete en cours
+    l_position := 'histo 2 ans';
+    INSERT INTO CRR_2A.HIS_RS_PRES_RECOUVREMENT
+    (
+        DT_ARRETE               ,
+        CODE_PRES_RECOUVREMENT  ,
+        LIB_PRES_RECOUVREMENT_FR,
+        LIB_PRES_RECOUVREMENT_EN
+    )
+    SELECT
+        DT_ARRETE               ,
+        CODE_PRES_RECOUVREMENT  ,
+        LIB_PRES_RECOUVREMENT_FR,
+        LIB_PRES_RECOUVREMENT_EN
+    FROM CRR.RS_PRES_RECOUVREMENT;
+    COMMIT;
+
+    -- historisation de l'arrete sur 5 ans
+    l_position := 'histo 5 ans';
+    INSERT INTO CRR_10A.HIS_RS_PRES_RECOUVREMENT
+    (
+        DT_ARRETE               ,
+        CODE_PRES_RECOUVREMENT  ,
+        LIB_PRES_RECOUVREMENT_FR,
+        LIB_PRES_RECOUVREMENT_EN
+    )
+    SELECT
+        DT_ARRETE               ,
+        CODE_PRES_RECOUVREMENT  ,
+        LIB_PRES_RECOUVREMENT_FR,
+        LIB_PRES_RECOUVREMENT_EN
+    FROM CRR_2A.HIS_RS_PRES_RECOUVREMENT
+     WHERE DT_ARRETE < add_months(g_dt_arrete, -g_nb_mois_purge_2ans);
+    COMMIT;
+
+    -- purge de la table d'historique 2 ans
+    l_position := 'purge 2 ans';
+    DELETE FROM CRR_2A.HIS_RS_PRES_RECOUVREMENT
+     WHERE DT_ARRETE < add_months(g_dt_arrete, -g_nb_mois_purge_2ans);
+    COMMIT;
+
+EXCEPTION
+    WHEN OTHERS THEN
+        ROLLBACK;
+        pack_utilitaire_7ans.DB_TRAITE_ERREUR(SQLERRM,
+            'proc p_histo_rs_pres_recouv:'||l_position, 50074);
+END p_histo_rs_pres_recouv;
+
+
+------------------------------------------------------
+-- nom : procedure p_histo_rs_type_recouv            --
+-- but : historisation de la table rs_type_recouvrement--
+-- auteur : SFG PACT 4.5 - historisation FPCR         --
+-- entree : /                                        --
+-- retour : /                                        --
+--   GENERE por gen_sfg.py -- ne pas editer a la main  --
+------------------------------------------------------
+PROCEDURE p_histo_rs_type_recouv IS
+    l_position varchar2(20);
+
+BEGIN
+    --rejeu
+    DELETE CRR_2A.HIS_RS_TYPE_RECOUVREMENT WHERE DT_ARRETE = g_dt_arrete;
+    COMMIT;
+
+    -- purge de la table d'historique 5 ans
+    l_position := 'purge 5 ans';
+    DELETE FROM CRR_10A.HIS_RS_TYPE_RECOUVREMENT
+     WHERE DT_ARRETE < add_months(g_dt_arrete, -g_nb_mois_purge_7ans);
+    COMMIT;
+
+    -- historisation de l'arrete en cours
+    l_position := 'histo 2 ans';
+    INSERT INTO CRR_2A.HIS_RS_TYPE_RECOUVREMENT
+    (
+        DT_ARRETE      ,
+        CODE_TYPE_REC  ,
+        LIB_TYPE_REC_FR,
+        LIB_TYPE_REC_EN
+    )
+    SELECT
+        DT_ARRETE      ,
+        CODE_TYPE_REC  ,
+        LIB_TYPE_REC_FR,
+        LIB_TYPE_REC_EN
+    FROM CRR.RS_TYPE_RECOUVREMENT;
+    COMMIT;
+
+    -- historisation de l'arrete sur 5 ans
+    l_position := 'histo 5 ans';
+    INSERT INTO CRR_10A.HIS_RS_TYPE_RECOUVREMENT
+    (
+        DT_ARRETE      ,
+        CODE_TYPE_REC  ,
+        LIB_TYPE_REC_FR,
+        LIB_TYPE_REC_EN
+    )
+    SELECT
+        DT_ARRETE      ,
+        CODE_TYPE_REC  ,
+        LIB_TYPE_REC_FR,
+        LIB_TYPE_REC_EN
+    FROM CRR_2A.HIS_RS_TYPE_RECOUVREMENT
+     WHERE DT_ARRETE < add_months(g_dt_arrete, -g_nb_mois_purge_2ans);
+    COMMIT;
+
+    -- purge de la table d'historique 2 ans
+    l_position := 'purge 2 ans';
+    DELETE FROM CRR_2A.HIS_RS_TYPE_RECOUVREMENT
+     WHERE DT_ARRETE < add_months(g_dt_arrete, -g_nb_mois_purge_2ans);
+    COMMIT;
+
+EXCEPTION
+    WHEN OTHERS THEN
+        ROLLBACK;
+        pack_utilitaire_7ans.DB_TRAITE_ERREUR(SQLERRM,
+            'proc p_histo_rs_type_recouv:'||l_position, 50074);
+END p_histo_rs_type_recouv;
+
+
+------------------------------------------------------
+-- nom : procedure p_histo_rs_statut_recouv          --
+-- but : historisation de la table rs_statut_recouvrement--
+-- auteur : SFG PACT 4.5 - historisation FPCR         --
+-- entree : /                                        --
+-- retour : /                                        --
+--   GENERE por gen_sfg.py -- ne pas editer a la main  --
+------------------------------------------------------
+PROCEDURE p_histo_rs_statut_recouv IS
+    l_position varchar2(20);
+
+BEGIN
+    --rejeu
+    DELETE CRR_2A.HIS_RS_STATUT_RECOUVREMENT WHERE DT_ARRETE = g_dt_arrete;
+    COMMIT;
+
+    -- purge de la table d'historique 5 ans
+    l_position := 'purge 5 ans';
+    DELETE FROM CRR_10A.HIS_RS_STATUT_RECOUVREMENT
+     WHERE DT_ARRETE < add_months(g_dt_arrete, -g_nb_mois_purge_7ans);
+    COMMIT;
+
+    -- historisation de l'arrete en cours
+    l_position := 'histo 2 ans';
+    INSERT INTO CRR_2A.HIS_RS_STATUT_RECOUVREMENT
+    (
+        DT_ARRETE        ,
+        CODE_STATUT_REC  ,
+        LIB_STATUT_REC_FR,
+        LIB_STATUT_REC_EN
+    )
+    SELECT
+        DT_ARRETE        ,
+        CODE_STATUT_REC  ,
+        LIB_STATUT_REC_FR,
+        LIB_STATUT_REC_EN
+    FROM CRR.RS_STATUT_RECOUVREMENT;
+    COMMIT;
+
+    -- historisation de l'arrete sur 5 ans
+    l_position := 'histo 5 ans';
+    INSERT INTO CRR_10A.HIS_RS_STATUT_RECOUVREMENT
+    (
+        DT_ARRETE        ,
+        CODE_STATUT_REC  ,
+        LIB_STATUT_REC_FR,
+        LIB_STATUT_REC_EN
+    )
+    SELECT
+        DT_ARRETE        ,
+        CODE_STATUT_REC  ,
+        LIB_STATUT_REC_FR,
+        LIB_STATUT_REC_EN
+    FROM CRR_2A.HIS_RS_STATUT_RECOUVREMENT
+     WHERE DT_ARRETE < add_months(g_dt_arrete, -g_nb_mois_purge_2ans);
+    COMMIT;
+
+    -- purge de la table d'historique 2 ans
+    l_position := 'purge 2 ans';
+    DELETE FROM CRR_2A.HIS_RS_STATUT_RECOUVREMENT
+     WHERE DT_ARRETE < add_months(g_dt_arrete, -g_nb_mois_purge_2ans);
+    COMMIT;
+
+EXCEPTION
+    WHEN OTHERS THEN
+        ROLLBACK;
+        pack_utilitaire_7ans.DB_TRAITE_ERREUR(SQLERRM,
+            'proc p_histo_rs_statut_recouv:'||l_position, 50074);
+END p_histo_rs_statut_recouv;
 
 END pack_histo_crr;
 /

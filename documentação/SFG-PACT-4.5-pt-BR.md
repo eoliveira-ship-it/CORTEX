@@ -2,8 +2,15 @@
 
 > **Tradução de trabalho.** Este ficheiro é a tradução para português do Brasil
 > de [`chamados/SFG CORTEX PACT 4.5-SFG V3.0.docx`](../chamados/SFG%20CORTEX%20PACT%204.5-SFG%20V3.0.docx),
-> versão **V1.0 de 13.12.2026**. O documento oficial é o `.docx` em francês; em
-> caso de divergência, vale o original.
+> na versão gravada em **21/12/2026 às 10:50**. O documento oficial é o `.docx`
+> em francês; em caso de divergência, vale o original.
+>
+> **Atenção ao nome do ficheiro.** A tabela «Suivi des versions» dentro do
+> documento continua a acabar em **V1.0 de 13.12.2026**, e há no repositório um
+> ficheiro chamado **V3.1** que é *mais antigo* (gravado a 20/12 às 21:56) e cujo
+> conteúdo é byte a byte igual ao do V3.0 anterior. O conteúdo novo está todo no
+> ficheiro chamado V3.0. As secções que chegaram a 21/12 estão assinaladas no
+> texto.
 >
 > Nomes de tabelas, colunas, códigos de campo da notice (`P1 21.65`, `FPCR 500`),
 > caminhos de rede e siglas ficaram **no original**, de propósito: são os nomes
@@ -160,6 +167,23 @@ G:\Projets\PP2026\26-DFIN-175P - Risques PACT 4.5\03-Concevoir\1. Leasing\Fichie
 |---|---|---|---|
 | `idTechEchTiers` | ALPHA (20) | Yes | Identificador técnico de troca do depositário |
 
+**Alteração dos campos** *(acrescentado na V3.0 de 21/12)*:
+
+| COLUMN_NAME | COMENTÁRIO |
+|---|---|
+| `M3 1.19` | Identificador IDTCA do tiers depositário da segureta |
+| `M3 1.93` | Indicador de presença do tiers depositário da segureta no TIGRE |
+
+*Identificador técnico de troca do depositário (empréstimo).*
+RG: colocar `« Y »` por omissão.
+
+*Identificador IDTCA do tiers depositário da segureta (a definir).*
+Precisar com o negócio.
+
+> **Nota do tradutor.** No original estes dois parágrafos estão por baixo de
+> títulos trocados: o `« Y »` por omissão só faz sentido para o **indicador**
+> (`M3 1.93`), não para o identificador. Ficou como está escrito.
+
 **Alteração do cabeçalho do fluxo:**
 
 | COLUMN_NAME | COMENTÁRIO |
@@ -190,6 +214,177 @@ depositado em:
 G:\Projets\PP2026\26-DFIN-175P - Risques PACT 4.5\03-Concevoir\1. Leasing\SFG
 ```
 
+> **Esta secção inteira chegou na V3.0 de 21/12.** Era o que o documento
+> prometia *«dans une 2éme version»*.
+
+**Alteração do cabeçalho do fluxo:**
+
+| COLUMN_NAME | COMENTÁRIO |
+|---|---|
+| Versão do fluxo | Alimentar com `"45"` |
+
+**Alteração de campos:**
+
+| COLUMN_NAME | DATA_TYPE | COMENTÁRIO |
+|---|---|---|
+| `P1 3.52` | NUM (19) | Montante do Mark-to-Market (MtM) |
+| `P1 22.22` | DATE (8) | Data de fim do diferimento de amortização |
+| `P1 21.65` | ALPHA(50) | Entidade jurídica de ligação do contrato de *netting* prudencial |
+| `P2 22.22` | DATE (8) | Data de fim do diferimento de amortização |
+
+*Montante do Mark-to-Market (MtM).* O MtM só é alimentado se o
+`CD_TYPE_RISQUE = VAR104` e `EQU101`. A evolução a implementar é alimentar a
+vazio para o `CD_TYPE_RISQUE = VAR104`. Se o `CD_TYPE_RISQUE = EQU101`, não há
+alteração. Para a 2.ª condição não é preciso pôr regra de alimentação sobre os
+tipos de risco `TRE2xx` a `TRE4xx` (fora `TRE203`, `TRE205`, `TRE206`,
+`TRE207`). Deixar a vazio, porque estamos em casos diferentes de classificação
+contabilística de referência dos ativos `[P1 19.5] = 'JCN','JCR','JVR'`.
+
+*Data de fim do diferimento de amortização, P1 e P2.* Para as operações vindas
+do EKIP, identificáveis no BTR na tabela `OPE_OPERATION` de `OPS$BRSQC` com a
+condição `CD_SOC_JURI <> 23`: a regra é preenchê-las a `null`. Se o dado
+«Indicador de diferimento de amortização» = `Y`, então preencher com o valor do
+campo `DT_FIN_MRTR` da tabela **`OPE_MORATOIRE`** do BTR; senão, `Null`.
+
+*Entidade jurídica de ligação do contrato de netting prudencial.* Mudança de
+comprimento, de 5 para 50 caracteres, no `P1 21.65`.
+
+**Criação de campos:**
+
+| COLUMN_NAME | DATA_TYPE | COMENTÁRIO |
+|---|---|---|
+| *(em branco)* | ALPHA (1) | `P1 22.222` Indicador de diferimento de amortização |
+| *(em branco)* | ALPHA (1) | `P1 24.22.1` Indicador de derivado de cobertura |
+| *(em branco)* | ALPHA (1) | `P1 600` Indicador de presença de recuperação |
+| *(em branco)* | ALPHA (1) | `P2 22.222` Indicador de diferimento de amortização |
+| *(em branco)* | ALPHA (1) | `P2 600` Indicador de presença de recuperação |
+| *(em branco)* | ALPHA (1) | `P1 601` Tipo de recuperação, amigável ou contencioso |
+| *(em branco)* | ALPHA (1) | `P2 601` Tipo de recuperação, amigável ou contencioso |
+| *(em branco)* | ALPHA (1) | `P1 602` Estado de recuperação |
+| *(em branco)* | ALPHA (1) | `P1 602` Estado de recuperação |
+| *(em branco)* | ALPHA (1) | `P1 607` Indicador de multifinanciamento por várias entidades |
+| *(em branco)* | ALPHA (1) | `P1 620` Indicador de exposição financiada em divisa local |
+| *(em branco)* | ALPHA (1) | `P2 607` Indicador de multifinanciamento por várias entidades |
+| *(em branco)* | ALPHA (1) | `P2 620` Indicador de exposição financiada em divisa local |
+| *(em branco)* | ALPHA (12) | `M1 500` Plano Produto Liquidez |
+
+> **⚠ As 14 linhas têm o `COLUMN_NAME` em branco no original.** Sem nome de
+> coluna não há `ALTER TABLE` — é o que bloqueia esta secção. O `P1 602` está
+> listado **duas vezes**; a segunda devia ser `P2 602`.
+
+*Indicador de diferimento de amortização, P1 e P2.* Para as operações vindas do
+EKIP (`CD_SOC_JURI <> 23`) na tabela `OPE_OPERATION` do BTR, pôr `"N"`. Para as
+vindas do KSP (`CD_SOC_JURI = 23`) na `OPE_OPERATION` do BTR (`OPS$BRSQC`), a
+regra é: se o dado `Statut_MRTR` da tabela **`OPE_MORATOIRE`** = `01`, `02` ou
+`03`, então `Y`; senão `N`.
+
+Tabela START, chamada `RS_DIFF_AMORTISS`, a criar no BTR e no DDR:
+
+| Código START | `RB 0990 Z8IDDIAM` |
+|---|---|
+| Nome | `RS_DIFF_AMORTISS` |
+
+| CODE_DIFF_AMORTISS | libellé FR | libellé EN |
+|---|---|---|
+| `N` | ABSENCE D'UN DIFFERE D'AMORTISSEMENT | NO DEPRECIATION DEFERRAL |
+| `Y` | PRESENCE D'UN DIFFERE D'AMORTISSEMENT | PRESENCE OF DEPRECIATION DEFERRAL |
+
+*Indicador de derivado de cobertura.* Pôr `"N"` por omissão.
+
+*Indicador de presença de recuperação, P1 e P2.* Para as operações vindas do
+EKIP (`CD_SOC_JURI <> 23`), basear-se no `CD_STATUT_OPE_SYS_INT` do BTR, tabela
+`OPE_OPERATION`. Se o valor estiver nesta lista, preencher `"Y"`:
+
+- `A350` — 1.ºs incumprimentos
+- `A360` — incumprimentos há mais de 90 dias
+- `A380` — recuperação judicial ou plano de salvaguarda
+- `A880` — processo em liquidação judicial
+- `A850` — processos rescindidos em contencioso
+- `A855` — processo vencido com a última renda ou o VR por pagar
+- `A860` — processo rescindido (antigo processo A360)
+- `A890` — processo terminado, passado a perda
+
+senão `"N"`. Para as operações vindas do KSP (`CD_SOC_JURI = 23`), usar os
+valores de `CD_STATUT_RECOUV` do BTR, tabela `OPE_OPERATION`: `IMP0`, `IMP1`,
+`IMP2`, `IMP3`, `IMP4`. Se `CD_STATUT_RECOUV` em (`IMP1`, `IMP2`, `IMP3`,
+`IMP4`), então `"Y"`; senão `"N"`.
+
+Tabela START, chamada `RS_PRES_RECOUVREMENT`, a criar no BTR e no DDR:
+
+| Tabela START de referência | `RB 0990 KVIDPRRC` |
+|---|---|
+| Nome | `RS_PRES_RECOUVREMENT` |
+
+| CODE_PRES_RECOUVREMENT | libellé FR | libellé EN |
+|---|---|---|
+| `Y` | PRESENCE D UN RECOUVREMENT | PRESENCE OF A RECOVERY |
+| `N` | ABSENCE DE RECOUVREMENT | LACK OF A RECOVERY |
+
+*Tipo de recuperação, amigável ou contencioso, P1 e P2.* Para as operações
+vindas do EKIP (`CD_SOC_JURI <> 23`), basear-se no `CD_STATUT_OPE_SYS_INT` do
+BTR, tabela `OPE_OPERATION`: se `A350` (1.ºs incumprimentos), então `1`; senão,
+se `A360`, `A380`, `A880`, `A850`, `A855` ou `A860`, então `"2"`. Para as
+vindas do KSP (`CD_SOC_JURI = 23`), usar `CD_STATUT_RECOUV`: se `IMP1`, então
+`1`; se `IMP2`, `IMP3` ou `IMP4`, então `2`.
+
+Tabela START, chamada `RS_TYPE_RECOUVREMENT`, a criar no BTR e no DDR:
+
+| Tabela START de referência | `RB 0990 KVTYRECO` |
+|---|---|
+| Nome | `RS_TYPE_RECOUVREMENT` |
+
+| CODE_TYPE_REC | LIB_TYPE_REC_FR | LIB_TYPE_REC_EN |
+|---|---|---|
+| `1` | RECOUVREMENT A L AMIABLE | AMICABLE RECOVERY |
+| `2` | CONTENTIEUX | LITIGATION |
+
+*Estado de recuperação.*
+
+**EKIP.** Para as operações vindas do EKIP (`CD_SOC_JURI <> 23`), basear-se no
+`CD_STATUT_OPE_SYS_INT` do BTR, tabela `OPE_OPERATION`: se em curso e o estado
+corresponder a `A350`, `A360`, `A380`, `A880`, `A850`, `A855`, `A860` ou
+`A890`, então `"1"`. Senão, se «incumprimento terminado» e o estado for `A300`
+(incumprimentos regularizados), `A800` (processo saldado) ou `A890` (processo
+passado a perda), então `"2"`. Senão, `Null`.
+
+**KSP.** Para as operações vindas do KSP (`CD_SOC_JURI = 23`), usar o
+`CD_STATUT_RECOUV` do BTR, tabela `OPE_OPERATION`. A regra é: se o valor for
+`IMP0` e o `CODE_STATUT_REC` de M-1 estiver a `Null`, então `Null`; senão (se
+em M-1 o estado de `CODE_STATUT_REC` era `1` ou `2`), então `2`; senão, se
+`CD_STATUT_RECOUV` em (`IMP1`, `IMP2`, `IMP3`, `IMP4`), então `1`. Se cair uma
+vez no estado `CLOTURE`, mantém esse estado.
+
+**Tabela HISTC.** É necessário criar uma tabela no HISTC do BTR, alimentada com
+os dados de estado do mês anterior para cada operação. As verificações da regra
+serão feitas em relação ao valor do mês precedente. Historização durante a
+mensal. A estrutura da tabela no HISTC é a seguinte:
+
+| CODE_STATUT_REC | LIB_STATUT_REC_FR |
+|---|---|
+
+> **⚠ Esta estrutura não chega para a regra que a tabela serve.** Diz «para cada
+> operação» e «em relação ao valor do mês precedente», e nestas duas colunas não
+> há nem operação nem mês. Ver o
+> `perguntas/PERGUNTAS-PARA-A-MOA-SFG.md`.
+
+Tabela START, chamada `RS_STATUT_RECOUVREMENT`, a criar no BTR e no DDR:
+
+| Tabela START de referência | `RB 0990 KVSTAREC` |
+|---|---|
+| Nome | `RS_STATUT_RECOUVREMENT` |
+
+| CODE_STATUT_REC | LIB_STATUT_REC_FR | LIB_STATUT_REC_EN |
+|---|---|---|
+| `1` | EN COURS | IN PROGRESS |
+| `2` | CLOTURE | FENCE |
+| `3` | EN SUSPENS | OUTSTANDING |
+
+*Indicador de multifinanciamento por várias entidades, P1 e P2.* Pôr `« N »`.
+
+*Indicador de exposição financiada em divisa local.* Pôr `« N »`.
+
+*Plano Produto Liquidez* (não está pronto; em fase de finalização pelo negócio).
+
 #### Enriquecimento do fluxo P3C — Notice P3
 
 **Alteração do cabeçalho do fluxo:**
@@ -203,7 +398,7 @@ G:\Projets\PP2026\26-DFIN-175P - Risques PACT 4.5\03-Concevoir\1. Leasing\SFG
 | COLUMN_NAME | DATA_TYPE | COMENTÁRIO |
 |---|---|---|
 | `P3C 22.22` | DATE | Data de fim do diferimento de amortização |
-| `P3C 21.65` | ALPHA | Mudança de comprimento: passa de 5 para 50 caracteres |
+| `P3C 21.65` | ALPHA | Entidade jurídica de ligação do contrato de *netting* prudencial |
 
 *Data de fim do diferimento de amortização.* **Nota:** o dado é obrigatório se o
 indicador de diferimento de amortização `[P3C 22.222]` = `'Y'`.
@@ -212,11 +407,19 @@ indicador de diferimento de amortização `[P3C 22.222]` = `'Y'`.
 > então ir buscar o dado «Data de fim da moratória» (`DT_FIN_MRTR`) na tabela
 > `OPE_OPERATION` do BTR; senão, nulo.
 
+> **⚠ Contradição com a secção do P1/P2.** Esta RG diz `OPE_OPERATION`; a secção
+> do CRRV4, acrescentada a 21/12, diz **`OPE_MORATOIRE`** para o mesmo
+> `DT_FIN_MRTR`. Idem para o `STATUT_MRTR`. Ver o
+> `perguntas/PERGUNTAS-PARA-A-MOA-SFG.md`.
+
+*Entidade jurídica de ligação do contrato de netting prudencial.* Mudança de
+comprimento, de 5 para 50 caracteres.
+
 **Criação dos campos:**
 
 | Dado | DATA_TYPE | COMENTÁRIO |
 |---|---|---|
-| `IND_DIFFAMORT` | ALPHA(7) | P3C 22.222 — Indicador de diferimento de amortização |
+| `IND_DIFFAMORT` | ALPHA(7) | P3C 22.222 — Indicador de diferimento de amortização ⚠ |
 | `PLAN_ROLLOUT` | ALPHA(7) | P3C 617 — Plano de roll-out |
 | `IND_ELIGIBILITE` | ALPHA(7) | P3C 634 — Indicador de elegibilidade CRR3-Art123-4 |
 
@@ -224,9 +427,16 @@ indicador de diferimento de amortização `[P3C 22.222]` = `'Y'`.
 (`STATUT_MRTR`) na tabela `OPE_OPERATION` estiver em `01`, `02` ou `03`, então
 `Y`; senão, `N`.
 
+> **⚠ O tipo não bate com o da secção do P1/P2.** Aqui o `IND_DIFFAMORT` é
+> `ALPHA(7)`; a secção do CRRV4, acrescentada a 21/12, diz `ALPHA (1)` para o
+> mesmo `22.222` — e os valores são `Y` e `N`. O
+> `030_alter_table_PACT45.sql` já entregue tem `VARCHAR2(7)`, que era o que o
+> documento dizia. Ver o `perguntas/PERGUNTAS-PARA-A-MOA-SFG.md`.
+
 *Plano de roll-out.* **RG:** pôr `1` por omissão.
 
-*Indicador de elegibilidade CRR3-Art123-4.* RG a implementar:
+*Indicador de elegibilidade CRR3-Art123-4* (não está pronto; RG a alterar).
+RG a implementar:
 
 ```sql
 select a.ID_TIERS, sum (b.MNT_EXPO_POTENT_HT) as EXPO_GLOBAL
@@ -315,6 +525,57 @@ dispositivo de hoje.
 >
 > **Resposta do negócio:** só a MERCA é que envia este nível de detalhe. Estes
 > dados **não** serão alimentados para as outras fontes.
+
+> **Estas colunas chegaram na V3.0 de 21/12.** Antes disto a secção remetia para
+> um ficheiro de mapeamento que não temos.
+
+**Alteração de dados: versão do bloco de dados.** Alimentar com `"45"`.
+
+**Criação dos campos.** Criar os campos seguintes nas tabelas seguintes:
+
+| COLUMN_NAME | DATA_TYPE | COMENTÁRIO |
+|---|---|---|
+| *(em branco)* | ALPHA (1) | `A1 523` Indicador de tiers conhecido |
+| `CD_TYPE_RISQUE` | ALPHA (6) | `A1 2.0` Tipo de risco |
+| `REF_ID_TIERS_CORP` | ALPHA (2) | `A1 86.2` Referência de identificação nacional do Tiers principal CORPORATE |
+| `ID_TIERS_CORP` | ALPHA (20) | `A1 86.3` Identificador nacional do Tiers principal CORPORATE |
+| `DT_ENGAGEMENT` | DATE (8) | `A1 29` Data de compromisso |
+| `DT_VAL_PRIS_EFF` | DATE (8) | `A1 30` Data-valor de entrada em vigor do contrato |
+| `DT_MATURITE` | DATE (8) | `A1 31` Data de vencimento do contrato |
+| *(em branco)* | ALPHA (12) | `A1 500` Plano Produto Liquidez |
+
+*Indicador de tiers conhecido.* RG: pôr `« N »` por omissão.
+
+Para os seis campos seguintes, o texto do SFG repete-se: *«é preciso criar um
+campo novo na tabela de integração do ficheiro MERCA. Este campo a preencher
+está incluído no ficheiro enviado pela MERCA.»* Muda só o nome do campo no
+ficheiro partilhado e a coluna onde ele está:
+
+| Campo | Nome no ficheiro MERCA | Coluna no ficheiro |
+|---|---|---|
+| Tipo de risco | `RISKTYPE` | AY |
+| Referência de identificação nacional do Tiers principal CORPORATE | `REFERENCEOFNATIONALID` | BA |
+| Identificador nacional do Tiers principal CORPORATE | `NATIONALID` | AZ |
+| Data de compromisso | `COMMITMENTDATE` | BD |
+| Data-valor de entrada em vigor do contrato | `CONTRACTVALUEDATE` | BC |
+| Data de vencimento do contrato | `CONTRACTVALUEDATE` | BC |
+
+> **⚠ As duas últimas linhas apontam para o mesmo campo.** `CONTRACTVALUEDATE`,
+> coluna BC, está dado tanto para a data de entrada em vigor como para a data de
+> vencimento. Uma das duas está errada no original.
+
+*Plano Produto Liquidez* (RG a precisar pelo negócio). RG em fase de revisão
+pelo negócio.
+
+**Ficheiro MERCA modelo.** O SFG diz que vai um ficheiro modelo da MERCA em
+anexo, e que está também depositado em:
+
+```
+G:\Projets\PP2026\26-DFIN-175P - Risques PACT 4.5\03-Concevoir\1. Leasing\Fichiers de travail
+```
+
+> **Nota do tradutor.** Não há ficheiro anexado dentro do `.docx` — só imagens.
+> O modelo tem de se ir buscar ao caminho acima.
 
 **Historização HCRR.** Todos os dados novos criados são para historizar no HCRR.
 

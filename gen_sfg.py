@@ -47,7 +47,11 @@ import enc
 # ------------------------------------------------------------------ entrada
 DDL_NOVAS = ['030_create_table_FPCR_CREDIT.sql',
              '030_create_table_RE_PLANPRODUIT_LIQUIDITE.sql',
-             '030_create_table_RE_SEGMENT_CLI_LIQUIDITE.sql']
+             '030_create_table_RE_SEGMENT_CLI_LIQUIDITE.sql',
+             # As 4 START do recouvrement entram pelo mesmo caminho: o SFG diz
+             # "Toutes les nouvelles donnees creees sont a historiser dans
+             # HCRR". So entra a versao do DDR -- o HCRR le do DDR, nao do BTR.
+             '030_create_table_RS_RECOUVREMENT.sql']
 ALTER = '030_alter_table_PACT45.sql'
 
 BASE_SPOOL = '030_spool_data_1472.sql'
@@ -71,11 +75,22 @@ PROCEDURES = {
     'FPCR_CREDIT': 'p_histo_fpcr_credit',
     'RE_PLANPRODUIT_LIQUIDITE': 'p_histo_re_planprod_liq',
     'RE_SEGMENT_CLI_LIQUIDITE': 'p_histo_re_segment_cli_liq',
+    # As tres do recouvrement levam "_recouv" e nao "_recouvrement": o nome
+    # inteiro, "p_histo_rs_statut_recouvrement", da exactamente 30 -- o limite
+    # do Oracle. Ficar na risca nao se faz; corta-se de igual nas tres.
+    'RS_DIFF_AMORTISS': 'p_histo_rs_diff_amortiss',
+    'RS_PRES_RECOUVREMENT': 'p_histo_rs_pres_recouv',
+    'RS_TYPE_RECOUVREMENT': 'p_histo_rs_type_recouv',
+    'RS_STATUT_RECOUVREMENT': 'p_histo_rs_statut_recouv',
 }
 INDICES = {
     'FPCR_CREDIT': 'IX_HIS_FPCR_CREDIT_ARR',
     'RE_PLANPRODUIT_LIQUIDITE': 'IX_HIS_RE_PLANPROD_LIQ_ARR',
     'RE_SEGMENT_CLI_LIQUIDITE': 'IX_HIS_RE_SEGMENT_CLI_LIQ_ARR',
+    'RS_DIFF_AMORTISS': 'IX_HIS_RS_DIFF_AMORTISS_ARR',
+    'RS_PRES_RECOUVREMENT': 'IX_HIS_RS_PRES_RECOUV_ARR',
+    'RS_TYPE_RECOUVREMENT': 'IX_HIS_RS_TYPE_RECOUV_ARR',
+    'RS_STATUT_RECOUVREMENT': 'IX_HIS_RS_STATUT_RECOUV_ARR',
 }
 # As quatro que o ALTER toca E que o pack_histo_crr historiza. A
 # SASNOTES.DDR_ENVOI_TIERS nao entra: nao ha HIS_DDR_ENVOI_TIERS.

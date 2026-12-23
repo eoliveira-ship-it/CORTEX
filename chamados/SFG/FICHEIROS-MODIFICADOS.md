@@ -37,7 +37,9 @@ contra o que o 1472 entregou, não contra produção.
 | `030_create_table_RE_SEGMENT_CLI_LIQUIDITE.sql` | referência FPCR 512, **com os 33 INSERT** |
 | `030_alter_table_PACT45.sql` | 5 `ALTER TABLE`, 11 colunas (inclui a `SASNOTES.DDR_ENVOI_TIERS`) |
 | `030_create_table_RS_RECOUVREMENT.sql` | as 4 tabelas START do recouvrement, **com os 9 INSERT** |
-| `030_spool_data.sql` | o do 1472 **mais** 3 blocos de extração e 2 campos no bloco do `BTR_TIERS` |
+| `030_alter_table_MERCA.sql` | 8 colunas na `A1_DEGRADE_GMBH`, a tabela de integração do MERCA |
+| `030_spool_data.sql` | o do 1472 **mais** 7 blocos de extração e 2 campos no bloco do `BTR_TIERS` |
+| `030_spool_Extract_CRRADAP.sql` | os 8 campos do MERCA, que já lá estavam vazios, passam a ler da tabela |
 
 ### No BTR
 
@@ -58,10 +60,15 @@ Quem instalar tem de descomentar as linhas marcadas `A CONFIRMAR`.
 
 | ficheiro | o que é |
 |---|---|
-| `030_create_table_SFG_HCRR.sql` | as 3 tabelas de receção `CRR.<T>`, onde o loader carrega |
-| `745_create_table_HIS_SFG.sql` | as 6 de histórico (3 × `CRR_2A` e `CRR_10A`), com índice por `DT_ARRETE` |
+| `030_create_table_SFG_HCRR.sql` | as 7 tabelas de receção `CRR.<T>`, onde o loader carrega |
+| `745_create_table_HIS_SFG.sql` | as 14 de histórico (7 × `CRR_2A` e `CRR_10A`), com índice por `DT_ARRETE` |
 | `745_alter_table_PACT45.sql` | 12 `ALTER TABLE`: as mesmas colunas na receção e nas duas de histórico |
-| `745_create_pack_histo_crr.sql` | o do 1472 **mais** 3 procedures novas e as colunas novas em 4 que já existiam |
+| `745_create_pack_histo_crr.sql` | o do 1472 **mais** 7 procedures novas e as colunas novas em 4 que já existiam |
+
+As 4 tabelas START entram aqui porque o SFG diz, na secção «Historisation
+HCRR», *«Toutes les nouvelles données créées sont à historiser dans HCRR»* — e
+porque é o que a cadeia já faz às outras tabelas `RS_` do DDR. **Só a versão do
+DDR é que se historiza**: o HCRR lê do DDR, não do BTR.
 
 ---
 
@@ -74,21 +81,24 @@ No DDR
 3. 030_create_table_RE_SEGMENT_CLI_LIQUIDITE.sql
 4. 030_alter_table_PACT45.sql
 5. 030_create_table_RS_RECOUVREMENT.sql    4 tabelas START, com os dados
-6. 030_spool_data.sql                      substitui o de producao
+6. 030_alter_table_MERCA.sql               8 colunas na A1_DEGRADE_GMBH
+7. 030_spool_data.sql                      substitui o de producao
+8. 030_spool_Extract_CRRADAP.sql           substitui o de producao
 
 No BTR                                     ler o A CONFIRMAR antes de correr
-7. BTR_create_table_RS_RECOUVREMENT.sql    as mesmas 4, na outra base
-8. BTR_create_table_HISTC_STATUT_RECOUV.sql
+9.  BTR_create_table_RS_RECOUVREMENT.sql   as mesmas 4, na outra base
+10. BTR_create_table_HISTC_STATUT_RECOUV.sql
 
 No HCRR
-9.  030_create_table_SFG_HCRR.sql          cria as 3 de recepcao
-10. 745_create_table_HIS_SFG.sql           cria as 6 de historico
-11. 745_alter_table_PACT45.sql             as colunas novas nas que ja existem
-12. 745_create_pack_histo_crr.sql          substitui o package (F5, nao F9)
+11. 030_create_table_SFG_HCRR.sql          cria as 7 de recepcao
+12. 745_create_table_HIS_SFG.sql           cria as 14 de historico
+13. 745_alter_table_PACT45.sql             as colunas novas nas que ja existem
+14. 745_create_pack_histo_crr.sql          substitui o package (F5, nao F9)
 ```
 
-Os 1 a 5 não têm dependências entre si, e o BTR (7 e 8) é independente do resto.
-O 11 **tem** de vir antes do 12: a procedure refere colunas que o 11 cria.
+Os 1 a 6 não têm dependências entre si, e o BTR (9 e 10) é independente do resto.
+Duas que **têm** ordem: o 6 antes do 8 (o spool lê colunas que o 6 cria) e o 13
+antes do 14 (a procedure refere colunas que o 13 cria).
 
 ---
 
@@ -140,9 +150,9 @@ Medido no `pack_histo_crr.sql` de produção: das **76** procedures que enchem o
 |---|---|
 | os **`.ctl`** do SQL\*Loader | o `745_CHARGEMENT_HISTO_9M_7ANS.sh` mostra que cada tabela tem um `$CTL/745_<TABELA>.ctl`, mas **não há nenhum `.ctl` no repositório** — nem para as 180 que já se carregam. Sem um exemplo real é adivinhar. **Pedir um à DSID.** |
 | os blocos de spool da **`SURETE_M3`**, **`CREDIT_P3`** e **`TIE_TIERS_C2`** | o package historiza-as a partir de `CRR.SURETE_M3`, `CRR.CREDIT_P3` e `CRR.TIE_TIERS_C2`, logo alguém escreve esses fluxos — mas não é nenhum dos spools que temos. **Falta o ficheiro.** |
-| as colunas do **CRR ADAPTE / MERCA** | o SFG V3.0 de 21/12 passou a listá-las (8 campos, com a coluna do ficheiro MERCA para cada um), mas **3 das 8 vêm sem nome de coluna** |
-| as colunas do **E02** (P1/P2) | chegaram no SFG V3.0 de 21/12 — mas **as 14 linhas da tabela «Création de champs» têm o `COLUMN_NAME` em branco**. Sem nome não há `ALTER TABLE` |
+| as colunas do **E02** (P1/P2) | chegaram no SFG V3.0 de 21/12 — mas **as 14 linhas da tabela «Création de champs» têm o `COLUMN_NAME` em branco**. Sem nome não há `ALTER TABLE`. É o que falta de maior |
 | as colunas do **E01** | continuam prometidas para outra versão |
+| a **versão do fluxo a `"45"`** | o SFG diz agora o valor, mas o campo não está em nenhum `.sql` do repositório — não se acha onde é escrito |
 | a linha no **`745_CHARGEMENT_HISTO_9M_7ANS.sh`** | as 3 tabelas novas precisam de um `charger_table_start`; ficou de fora por indicação sua |
 
 ## O que é proposta, e não medida
@@ -177,6 +187,52 @@ O `valida_start_pact45.py` **abre o `.docx`** e compara os `INSERT` linha a linh
 com as tabelas do documento. Não compara com o gerador — isso só provava que o
 gerador concorda consigo próprio. Testado ao contrário: trocar `CONTENTIEUX` por
 `CONTENTIEU` dá erro, e esse engano não daria erro nenhum no Oracle.
+
+## As colunas do MERCA: já estavam no fluxo, vazias
+
+O SFG não diz qual é a *«table d'intégration du fichier MERCA»*. Mediu-se: o
+`030_spool_Extract_CRRADAP_vPACT.sql` tem três blocos, e o código de origem no
+campo `0.3` separa-os —
+
+| bloco | origem | lê de |
+|---|---|---|
+| 01 | `A_BTR` / `ACORE` | `A1_CRRV4_DEGRADE` |
+| 02 | `A_BTR` / `ACORE` | `A1_DEGRADE_AUTO` |
+| **03** | **`A_MERCA`** | **`A1_DEGRADE_GMBH`** |
+
+Só o 03 põe `A_MERCA`. Logo a tabela é a **`A1_DEGRADE_GMBH`**. (O nome diz GMBH
+e o fluxo diz MERCA; está assim em produção e não se mexe.)
+
+E os oito campos **já estavam lá**, nos três blocos, como `RPAD(' ', n)` marcados
+`NOVO` — com exactamente as larguras que o SFG pede: 1, 6, 2, 20, 12, 8, 8, 8.
+Não se criou campo nenhum no fluxo: encheram-se os que estavam vazios.
+
+**Só se encheu o bloco 03.** Os blocos 01 e 02 ficam intocados, porque o SFG
+responde a pergunta por escrito: *«Ces données ne seront pas alimentées pour les
+autres sources.»*
+
+### O que o validador tem de provar aqui
+
+O fluxo ADAPTE é posicional: cada campo tem largura fixa e a CASA conta as
+posições. Se uma expressão nova mudar a largura de um campo, **todos os campos a
+seguir deslizam** — e o ficheiro continua a sair sem erro nenhum. O Oracle não se
+queixa, o batch acaba bem, e o erro aparece do outro lado.
+
+Por isso o `valida_merca_pact45.py` soma as larguras campo a campo e exige o
+mesmo total antes e depois: **91 campos, 1910 octetos**, igual nos três blocos.
+Testado ao contrário: alargar um único campo de 20 para 21 dá erro.
+
+Dois dos oito nomes são **derivados, não lidos** — o SFG deixa-lhes o
+`COLUMN_NAME` em branco. Vão marcados `A CONFIRMAR` no script:
+
+| campo | nome | de onde vem o nome |
+|---|---|---|
+| `A1 523` | `IND_TIERS_CONNU` | `IND_` é o prefixo que o próprio SFG usa noutro indicador (`IND_DIFFAMORT`, no P3C) |
+| `A1 500` | `CD_PROD_LIQ` | é o nome que o próprio SFG dá a **esta** data no `FPCR 500`, já entregue |
+
+E uma gralha do documento que fica registada no script: a `DT_VAL_PRIS_EFF`
+(`A1 30`) e a `DT_MATURITE` (`A1 31`) apontam **ambas** para `CONTRACTVALUEDATE`,
+coluna BC. Uma das duas está errada.
 
 ## A tabela do HISTC: o que o SFG dá não chega
 

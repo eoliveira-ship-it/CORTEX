@@ -4845,3 +4845,63 @@ spool $SORTIE/030_FLUX_2M_RE_SEGMENT_CLI_LIQUIDITE.txt
   from RE_SEGMENT_CLI_LIQUIDITE;
 spool off;
 
+--------------------------------------------------------------------------------
+-- SFG PACT 4.5 - historisation FPCR : historisation de la RS_DIFF_AMORTISS dans HCRR
+--   4 colonnes, 132 octets au maximum.
+--   GENERE por gen_sfg.py -- VERSAO 2026-12-17a
+--------------------------------------------------------------------------------
+SET linesize 132
+spool $SORTIE/030_FLUX_2M_RS_DIFF_AMORTISS.txt
+  select
+          to_char(pack_utilitaire.f_calc_dt_arrete, 'YYYYMMDD')
+  ||'~'||CODE_DIFF_AMORTISS
+  ||'~'||LIB_DIFF_AMORTISS_FR
+  ||'~'||LIB_DIFF_AMORTISS_EN
+  from RS_DIFF_AMORTISS;
+spool off;
+
+--------------------------------------------------------------------------------
+-- SFG PACT 4.5 - historisation FPCR : historisation de la RS_PRES_RECOUVREMENT dans HCRR
+--   4 colonnes, 132 octets au maximum.
+--   GENERE por gen_sfg.py -- VERSAO 2026-12-17a
+--------------------------------------------------------------------------------
+SET linesize 132
+spool $SORTIE/030_FLUX_2M_RS_PRES_RECOUVREMENT.txt
+  select
+          to_char(pack_utilitaire.f_calc_dt_arrete, 'YYYYMMDD')
+  ||'~'||CODE_PRES_RECOUVREMENT
+  ||'~'||LIB_PRES_RECOUVREMENT_FR
+  ||'~'||LIB_PRES_RECOUVREMENT_EN
+  from RS_PRES_RECOUVREMENT;
+spool off;
+
+--------------------------------------------------------------------------------
+-- SFG PACT 4.5 - historisation FPCR : historisation de la RS_TYPE_RECOUVREMENT dans HCRR
+--   4 colonnes, 132 octets au maximum.
+--   GENERE por gen_sfg.py -- VERSAO 2026-12-17a
+--------------------------------------------------------------------------------
+SET linesize 132
+spool $SORTIE/030_FLUX_2M_RS_TYPE_RECOUVREMENT.txt
+  select
+          to_char(pack_utilitaire.f_calc_dt_arrete, 'YYYYMMDD')
+  ||'~'||CODE_TYPE_REC
+  ||'~'||LIB_TYPE_REC_FR
+  ||'~'||LIB_TYPE_REC_EN
+  from RS_TYPE_RECOUVREMENT;
+spool off;
+
+--------------------------------------------------------------------------------
+-- SFG PACT 4.5 - historisation FPCR : historisation de la RS_STATUT_RECOUVREMENT dans HCRR
+--   4 colonnes, 132 octets au maximum.
+--   GENERE por gen_sfg.py -- VERSAO 2026-12-17a
+--------------------------------------------------------------------------------
+SET linesize 132
+spool $SORTIE/030_FLUX_2M_RS_STATUT_RECOUVREMENT.txt
+  select
+          to_char(pack_utilitaire.f_calc_dt_arrete, 'YYYYMMDD')
+  ||'~'||CODE_STATUT_REC
+  ||'~'||LIB_STATUT_REC_FR
+  ||'~'||LIB_STATUT_REC_EN
+  from RS_STATUT_RECOUVREMENT;
+spool off;
+
