@@ -76,6 +76,9 @@ documento: é o mesmo lapso em dois.
 
 ## Pergunta 3 — A versão técnica do fluxo fica em 44 ou passa a 45?
 
+> **O valor já está respondido (SFG V3.0 de 21/12):** «Version du flux — A alimenter
+> à "45"», no Corporate e no Adapté. Falta só combinar em que entrega se muda.
+
 **Perguntar assim:**
 
 > O cabeçalho do ficheiro traz hoje `CRRC;44;` no Corporate e `CRRA;44;` no

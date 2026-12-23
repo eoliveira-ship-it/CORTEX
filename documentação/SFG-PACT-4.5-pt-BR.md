@@ -2,12 +2,12 @@
 
 > **Tradução de trabalho.** Este ficheiro é a tradução para português do Brasil
 > de [`chamados/SFG CORTEX PACT 4.5-SFG V3.0.docx`](../chamados/SFG%20CORTEX%20PACT%204.5-SFG%20V3.0.docx),
-> na versão gravada em **21/12/2026 às 10:50**. O documento oficial é o `.docx`
+> na versão gravada em **21/12/2026 às 11h50** (hora de Paris). O documento oficial é o `.docx`
 > em francês; em caso de divergência, vale o original.
 >
 > **Atenção ao nome do ficheiro.** A tabela «Suivi des versions» dentro do
 > documento continua a acabar em **V1.0 de 13.12.2026**, e há no repositório um
-> ficheiro chamado **V3.1** que é *mais antigo* (gravado a 20/12 às 21:56) e cujo
+> ficheiro chamado **V3.1** que é *mais antigo* (gravado a 20/12 às 22h56) e cujo
 > conteúdo é byte a byte igual ao do V3.0 anterior. O conteúdo novo está todo no
 > ficheiro chamado V3.0. As secções que chegaram a 21/12 estão assinaladas no
 > texto.
@@ -526,8 +526,8 @@ dispositivo de hoje.
 > **Resposta do negócio:** só a MERCA é que envia este nível de detalhe. Estes
 > dados **não** serão alimentados para as outras fontes.
 
-> **Estas colunas chegaram na V3.0 de 21/12.** Antes disto a secção remetia para
-> um ficheiro de mapeamento que não temos.
+> **Estas colunas chegaram na V3.0 de 21/12.** O ficheiro de mapeamento para que a
+> secção remete está na raiz do repositório.
 
 **Alteração de dados: versão do bloco de dados.** Alimentar com `"45"`.
 
@@ -562,7 +562,8 @@ ficheiro partilhado e a coluna onde ele está:
 
 > **⚠ As duas últimas linhas apontam para o mesmo campo.** `CONTRACTVALUEDATE`,
 > coluna BC, está dado tanto para a data de entrada em vigor como para a data de
-> vencimento. Uma das duas está errada no original.
+> vencimento. O ficheiro de mapeamento dá `MATURITYDATE` para a de vencimento
+> (`A1 31`).
 
 *Plano Produto Liquidez* (RG a precisar pelo negócio). RG em fase de revisão
 pelo negócio.

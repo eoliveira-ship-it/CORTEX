@@ -18,7 +18,8 @@ script COM AS TABELAS JA CRIADAS.
 
 O QUE SE CORRIGIU DO DOCUMENTO, E PORQUE
 ----------------------------------------
-Os cabecalhos das tabelas do SFG nao batem com os dados que estao por baixo.
+Em duas das quatro (RS_DIFF_AMORTISS e RS_PRES_RECOUVREMENT) os cabecalhos do
+SFG nao batem com os dados que estao por baixo.
 Cada correccao esta marcada com -- SFG: no script gerado.
 
   1. CIDE_PRES_RECOUVREMENT -> CODE_PRES_RECOUVREMENT

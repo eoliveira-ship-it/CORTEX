@@ -112,7 +112,11 @@ PLANO = {
         ('030_create_table_RS_RECOUVREMENT.sql', None),
         ('030_alter_table_MERCA.sql', None),
         ('030_spool_data_SFG.sql', '030_spool_data.sql'),
-        ('030_spool_Extract_CRRADAP_SFG.sql', '030_spool_Extract_CRRADAP.sql'),
+        # TEM DE SAIR COM O NOME _vPACT. O 030_spool_Extract_CRRADAP.sql, sem
+        # sufixo, e o spool antigo, sem ';', que escreve o ficheiro oficial:
+        # entregar este com esse nome punha separadores no fluxo em producao.
+        ('030_spool_Extract_CRRADAP_SFG.sql',
+         '030_spool_Extract_CRRADAP_vPACT.sql'),
         # BTR -- a outra base. Tablespace e GRANT por confirmar la dentro.
         ('BTR_create_table_RS_RECOUVREMENT.sql', None),
         ('BTR_create_table_HISTC_STATUT_RECOUV.sql', None),
@@ -125,7 +129,7 @@ PLANO = {
         ('030_spool_data_1472.sql', '030_spool_data_BASE_1472.sql'),
         ('pack_histo_crr_1472.sql', '745_create_pack_histo_crr_BASE_1472.sql'),
         ('030_spool_Extract_CRRADAP_vPACT.sql',
-         '030_spool_Extract_CRRADAP_BASE.sql'),
+         '030_spool_Extract_CRRADAP_vPACT_BASE_1222.sql'),
     ],
     'SIRL-1222': [
         ('030_spool_Extract_CRRCORP_1222.sql', '030_spool_Extract_CRRCORP_vPACT.sql'),

@@ -170,6 +170,25 @@ def main():
     else:
         print('   %-42s cp1252, CRLF' % G.DDL_OUT)
 
+    print('7) o campo do ficheiro MERCA e a tabela, contra a notice')
+    # O SFG da o mesmo campo para duas datas. Quem desempata e a notice com
+    # mapeamento: sem este ponto o comentario do A1 31 saiu errado uma vez.
+    import glob
+    import openpyxl
+    xls = [f for f in glob.glob('Notice*Adapt*mapping.xlsx')][0]
+    ws = openpyxl.load_workbook(xls, data_only=True)['A1 Alimentation Adapt\u00e9e']
+    nota = {}
+    for r in ws.iter_rows(min_row=3, values_only=True):
+        nota[str(r[4]).strip()] = (str(r[11] or ''), str(r[12] or ''), r[27])
+    for a1, col, _t, larg, mf, _x, _d in G.CAMPOS:
+        tab, rg, comp = nota[a1]
+        if int(comp) != larg:
+            mal('%s: a notice da %s car. e aqui sao %d' % (a1, comp, larg))
+        if mf and (G.TABELA not in tab or not rg.strip().endswith(': ' + mf)):
+            mal('%s: a notice diz %r / %r, aqui %s' % (a1, tab, rg[-40:], mf))
+    if not erros:
+        print('   8 larguras e 6 campos MERCA iguais aos da notice')
+
     print()
     print('erros: %d' % len(erros))
     return 1 if erros else 0

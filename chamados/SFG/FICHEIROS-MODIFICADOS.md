@@ -39,7 +39,7 @@ contra o que o 1472 entregou, não contra produção.
 | `030_create_table_RS_RECOUVREMENT.sql` | as 4 tabelas START do recouvrement, **com os 9 INSERT** |
 | `030_alter_table_MERCA.sql` | 8 colunas na `A1_DEGRADE_GMBH`, a tabela de integração do MERCA |
 | `030_spool_data.sql` | o do 1472 **mais** 7 blocos de extração e 2 campos no bloco do `BTR_TIERS` |
-| `030_spool_Extract_CRRADAP.sql` | os 8 campos do MERCA, que já lá estavam vazios, passam a ler da tabela |
+| `030_spool_Extract_CRRADAP_vPACT.sql` | o do 1222 **mais** os 8 campos do MERCA, que já lá estavam vazios e passam a ler da tabela |
 
 ### No BTR
 
@@ -83,7 +83,7 @@ No DDR
 5. 030_create_table_RS_RECOUVREMENT.sql    4 tabelas START, com os dados
 6. 030_alter_table_MERCA.sql               8 colunas na A1_DEGRADE_GMBH
 7. 030_spool_data.sql                      substitui o de producao
-8. 030_spool_Extract_CRRADAP.sql           substitui o de producao
+8. 030_spool_Extract_CRRADAP_vPACT.sql     substitui o _vPACT do 1222
 
 No BTR                                     ler o A CONFIRMAR antes de correr
 9.  BTR_create_table_RS_RECOUVREMENT.sql   as mesmas 4, na outra base
@@ -101,6 +101,11 @@ Duas que **têm** ordem: o 6 antes do 8 (o spool lê colunas que o 6 cria) e o 1
 antes do 14 (a procedure refere colunas que o 13 cria).
 
 ---
+
+> **O spool do ADAPTE é o `_vPACT`, e não o `030_spool_Extract_CRRADAP.sql`.** O
+> que não tem sufixo é o antigo, sem `;`, que escreve o ficheiro oficial. A
+> primeira versão desta pasta trazia o novo com o nome do antigo: instalado assim,
+> punha separadores no fluxo que está em produção.
 
 ## Tudo sai de um gerador
 
@@ -150,16 +155,18 @@ Medido no `pack_histo_crr.sql` de produção: das **76** procedures que enchem o
 |---|---|
 | os **`.ctl`** do SQL\*Loader | o `745_CHARGEMENT_HISTO_9M_7ANS.sh` mostra que cada tabela tem um `$CTL/745_<TABELA>.ctl`, mas **não há nenhum `.ctl` no repositório** — nem para as 180 que já se carregam. Sem um exemplo real é adivinhar. **Pedir um à DSID.** |
 | os blocos de spool da **`SURETE_M3`**, **`CREDIT_P3`** e **`TIE_TIERS_C2`** | o package historiza-as a partir de `CRR.SURETE_M3`, `CRR.CREDIT_P3` e `CRR.TIE_TIERS_C2`, logo alguém escreve esses fluxos — mas não é nenhum dos spools que temos. **Falta o ficheiro.** |
-| as colunas do **E02** (P1/P2) | chegaram no SFG V3.0 de 21/12 — mas **as 14 linhas da tabela «Création de champs» têm o `COLUMN_NAME` em branco**. Sem nome não há `ALTER TABLE`. É o que falta de maior |
+| as colunas do **E02** (P1/P2) | chegaram no SFG V3.0 de 21/12, mas as 14 linhas têm o `COLUMN_NAME` em branco e não dizem a tabela. Propusemos nomes à MOA a partir dos códigos técnicos da Notice V45.02 |
+| o **mapping do Corporate** (`…Corporate_V45.01 – mapping.xlsx`) | o SFG remete para ele e não está no repositório. O do Adapté está |
+| a historização do **MERCA** | o SFG manda historizar todos os dados novos, mas o package não tem `HIS_A1_DEGRADE_GMBH`: a tabela nunca foi historizada. Pergunta C.2 à MOA |
 | as colunas do **E01** | continuam prometidas para outra versão |
-| a **versão do fluxo a `"45"`** | o SFG diz agora o valor, mas o campo não está em nenhum `.sql` do repositório — não se acha onde é escrito |
-| a linha no **`745_CHARGEMENT_HISTO_9M_7ANS.sh`** | as 3 tabelas novas precisam de um `charger_table_start`; ficou de fora por indicação sua |
+| a **versão do fluxo a `"45"`** | por fazer. É o `44` da linha `echo "00;…;CRRA;44;…"` (e `CRRC;44;`) nos shells `030_CREATION_SPOOL_CRRADAP_vPACT.sh` e `030_CREATION_SPOOL_CRRCORP_vPACT.sh` |
+| a linha no **`745_CHARGEMENT_HISTO_9M_7ANS.sh`** | as 7 tabelas novas precisam de um `charger_table_start`; ficou de fora por indicação sua |
 
 ## O que é proposta, e não medida
 
 | o que | onde se muda |
 |---|---|
-| o **tablespace** das 9 tabelas do HCRR | comentado nos dois DDL, com `-- A CONFIRMAR COM A DSID` |
+| o **tablespace** das 21 tabelas do HCRR | comentado nos dois DDL, com `-- A CONFIRMAR COM A DSID` |
 | os **GRANT** do HCRR | idem — um GRANT a um role inexistente dá `ORA-01919` e para o script **com a tabela já criada** |
 | **uma** tabela FPCR em vez de duas | o SFG deixa a pergunta em aberto; o `OBJ_MAITRE` já distingue P1/P2/P3C. Ver o comentário no fim do `030_create_table_FPCR_CREDIT.sql` |
 | as decimais do **`VL_INDEX_EN_COURS`** | o SFG diz só `NUM(11)`; está `NUMBER(10,5)` por analogia com o `P1 22.13` |
@@ -172,13 +179,15 @@ Medido no `pack_histo_crr.sql` de produção: das **76** procedures que enchem o
 
 ## As tabelas START: o que se corrigiu do documento
 
-Os cabeçalhos das quatro tabelas do SFG **não batem com os dados que estão por
-baixo**. Cada correção está marcada com `-- SFG:` no script. Nenhuma toca nos
+Em **duas** das quatro tabelas do SFG, a `RS_DIFF_AMORTISS` e a
+`RS_PRES_RECOUVREMENT`, os cabeçalhos não batem com os dados. As outras duas estão
+certas. Cada correção está marcada com `-- SFG:` no script. Nenhuma toca nos
 **valores** — só em nomes de coluna e num caractere de espaço.
 
 | onde | o SFG diz | ficou | porquê |
 |---|---|---|---|
 | `RS_PRES_RECOUVREMENT` | `CIDE_PRES_RECOUVREMENT` | `CODE_PRES_RECOUVREMENT` | gralha; as outras três dizem `CODE_` |
+| `RS_DIFF_AMORTISS` | `LIB_DIFF_AMORTISS` | `LIB_DIFF_AMORTISS_FR` | para ficar igual às outras três, `_FR` e `_EN` |
 | `RS_DIFF_AMORTISS` | `LIB_MODE_CALC_INTERETS_FR` | `LIB_DIFF_AMORTISS_EN` | o nome vem doutra tabela, e os dados por baixo são inglês |
 | `RS_PRES_RECOUVREMENT` | `_EN` na 2ª coluna, sem sufixo na 3ª | `_FR` e depois `_EN` | o cabeçalho está trocado em relação aos dados. Seguiram-se **os dados** |
 | valores ingleses da `RS_PRES_RECOUVREMENT` | vêm com espaço inquebrável (`U+00A0`) | espaço normal | um NBSP dentro de um valor de referência nunca casaria num `WHERE` |
@@ -190,7 +199,8 @@ gerador concorda consigo próprio. Testado ao contrário: trocar `CONTENTIEUX` p
 
 ## As colunas do MERCA: já estavam no fluxo, vazias
 
-O SFG não diz qual é a *«table d'intégration du fichier MERCA»*. Mediu-se: o
+O SFG não diz qual é a *«table d'intégration du fichier MERCA»*, mas a notice do
+Adapté com mapeamento diz: `A1_DEGRADE_GMBH`. O spool confirma — o
 `030_spool_Extract_CRRADAP_vPACT.sql` tem três blocos, e o código de origem no
 campo `0.3` separa-os —
 
@@ -230,9 +240,12 @@ Dois dos oito nomes são **derivados, não lidos** — o SFG deixa-lhes o
 | `A1 523` | `IND_TIERS_CONNU` | `IND_` é o prefixo que o próprio SFG usa noutro indicador (`IND_DIFFAMORT`, no P3C) |
 | `A1 500` | `CD_PROD_LIQ` | é o nome que o próprio SFG dá a **esta** data no `FPCR 500`, já entregue |
 
-E uma gralha do documento que fica registada no script: a `DT_VAL_PRIS_EFF`
-(`A1 30`) e a `DT_MATURITE` (`A1 31`) apontam **ambas** para `CONTRACTVALUEDATE`,
-coluna BC. Uma das duas está errada.
+Dois pontos em que o SFG e a notice do Adapté com mapeamento não concordam:
+
+- **`A1 31`**: o SFG dá `CONTRACTVALUEDATE`, o mesmo do `A1 30`; a notice dá
+  `MATURITYDATE`. Seguiu-se a notice.
+- **`A1 523`**: o SFG manda criar o campo e pôr `N`; a notice diz «Ne pas alimenter /
+  Il n'y aura pas de colonne créé». Seguiu-se o SFG, até a MOA responder.
 
 ## A tabela do HISTC: o que o SFG dá não chega
 

@@ -16,7 +16,7 @@
 -- -------------                                                              --
 -- 23/12/2026 CUNHAVI : SFG PACT 4.5 V3.0 - 8 colonnes MERCA                  --
 --                                                                            --
--- GENERE por gen_merca_pact45.py -- VERSAO 2026-12-23a                       --
+-- GENERE por gen_merca_pact45.py -- VERSAO 2026-12-23b                       --
 -- NAO EDITAR A MAO: correr o gerador outra vez.                              --
 --------------------------------------------------------------------------------
 
@@ -45,16 +45,17 @@ COMMENT ON COLUMN A1_DEGRADE_GMBH.ID_TIERS_CORP IS 'A1 86.3 - do campo NATIONALI
 COMMENT ON COLUMN A1_DEGRADE_GMBH.CD_PROD_LIQ IS 'A1 500';
 COMMENT ON COLUMN A1_DEGRADE_GMBH.DT_ENGAGEMENT IS 'A1 29 - do campo COMMITMENTDATE do ficheiro MERCA (coluna BD)';
 COMMENT ON COLUMN A1_DEGRADE_GMBH.DT_VAL_PRIS_EFF IS 'A1 30 - do campo CONTRACTVALUEDATE do ficheiro MERCA (coluna BC)';
-COMMENT ON COLUMN A1_DEGRADE_GMBH.DT_MATURITE IS 'A1 31 - do campo CONTRACTVALUEDATE do ficheiro MERCA (coluna BC)';
+COMMENT ON COLUMN A1_DEGRADE_GMBH.DT_MATURITE IS 'A1 31 - do campo MATURITYDATE do ficheiro MERCA';
 COMMIT;
 
 -- A CONFIRMAR COM A MOA
---   1. O SFG da DUAS VEZES o mesmo campo do ficheiro MERCA:
---      a DT_VAL_PRIS_EFF (A1 30) e a DT_MATURITE (A1 31) apontam
---      ambas para CONTRACTVALUEDATE, coluna BC. Uma esta errada;
---      a DT_MATURITE devia apanhar a data de vencimento.
+--   1. A1 31: o SFG diz CONTRACTVALUEDATE (coluna BC), o mesmo do
+--      A1 30. A notice com mapeamento diz MATURITYDATE. Seguiu-se a
+--      notice; falta a letra da coluna no ficheiro MERCA.
 --   2. Os nomes IND_TIERS_CONNU e CD_PROD_LIQ sao derivados: o SFG
 --      deixa o COLUMN_NAME em branco nesses dois.
 --   3. O SFG nao da regra de alimentacao para o A1 500 -- diz
 --      "RG en cours de revue par le metier".
+--   4. A1 523: o SFG manda criar e por N; a notice diz "Ne pas
+--      alimenter / Il n y aura pas de colonne creee". Seguiu-se o SFG.
 

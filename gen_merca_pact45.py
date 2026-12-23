@@ -6,8 +6,10 @@
 
 QUAL E A "TABLE D'INTEGRATION DU FICHIER MERCA"
 ----------------------------------------------
-O SFG nao lhe da o nome. Mede-se: o 030_spool_Extract_CRRADAP_vPACT.sql tem tres
-blocos, e o codigo de origem no campo 0.3 distingue-os --
+O SFG nao lhe da o nome, mas a notice com mapeamento (Notice PACTV4.5_Adapte_
+Adapted_V45.00 -mapping.xlsx, coluna "Table DDR") da: A1_DEGRADE_GMBH. O spool
+confirma -- o 030_spool_Extract_CRRADAP_vPACT.sql tem tres blocos, e o codigo de
+origem no campo 0.3 distingue-os --
 
     bloco 01   A_BTR / ACORE    FROM A1_CRRV4_DEGRADE
     bloco 02   A_BTR / ACORE    FROM A1_DEGRADE_AUTO
@@ -31,6 +33,18 @@ Os oito RPAD vazios ja tinham exactamente a largura que o SFG pede (1, 6, 2, 20,
 12, 8, 8, 8). O RPAD mantem a largura seja qual for o valor, por isso a linha do
 fluxo NAO MUDA DE TAMANHO -- e o valida_merca_pact45.py prova-o.
 
+A DT_MATURITE VEM DO MATURITYDATE, E NAO DO QUE O SFG DIZ
+--------------------------------------------------------
+O SFG da CONTRACTVALUEDATE, coluna BC, para o A1 30 E para o A1 31. A notice com
+mapeamento da MATURITYDATE para o A1 31. Segue-se a notice; a letra da coluna no
+ficheiro MERCA fica por confirmar.
+
+O A1 523 ESTA EM CONTRADICAO
+----------------------------
+O SFG lista-o nos campos a criar e manda por 'N'. A notice diz "Ne pas
+alimenter / Il n'y aura pas de colonne cree pour ce champ". Segue-se o SFG, que
+e mais recente, ate a MOA responder.
+
 DOIS NOMES SAO DERIVADOS, NAO LIDOS
 -----------------------------------
 O SFG deixa o COLUMN_NAME em branco em dois dos oito. Vao marcados A CONFIRMAR:
@@ -47,7 +61,7 @@ import sys
 
 NL = '\r\n'
 DATA = '23/12/2026'
-VERSAO = '2026-12-23a'
+VERSAO = '2026-12-23b'
 
 TABELA = 'A1_DEGRADE_GMBH'
 BASE = '030_spool_Extract_CRRADAP_vPACT.sql'
@@ -66,7 +80,7 @@ CAMPOS = [
     ('A1 500', 'CD_PROD_LIQ', 'VARCHAR2(12)', 12, None, None, True),
     ('A1 29', 'DT_ENGAGEMENT', 'DATE', 8, 'COMMITMENTDATE', 'BD', False),
     ('A1 30', 'DT_VAL_PRIS_EFF', 'DATE', 8, 'CONTRACTVALUEDATE', 'BC', False),
-    ('A1 31', 'DT_MATURITE', 'DATE', 8, 'CONTRACTVALUEDATE', 'BC', False),
+    ('A1 31', 'DT_MATURITE', 'DATE', 8, 'MATURITYDATE', None, False),
 ]
 
 # O SFG diz, para o A1 523, "mettre N par defaut", e nao da regra para o A1 500.
@@ -126,20 +140,23 @@ def ddl():
     L.append('')
     for a1, col, _t, _w, mf, xls, deriv in CAMPOS:
         if mf:
-            txt = '%s - do campo %s do ficheiro MERCA (coluna %s)' % (a1, mf, xls)
+            txt = '%s - do campo %s do ficheiro MERCA' % (a1, mf)
+            if xls:
+                txt += ' (coluna %s)' % xls
         else:
             txt = '%s' % a1
         L.append("COMMENT ON COLUMN %s.%s IS '%s';" % (TABELA, col, txt))
     L += ['COMMIT;', '',
           '-- A CONFIRMAR COM A MOA',
-          '--   1. O SFG da DUAS VEZES o mesmo campo do ficheiro MERCA:',
-          '--      a DT_VAL_PRIS_EFF (A1 30) e a DT_MATURITE (A1 31) apontam',
-          '--      ambas para CONTRACTVALUEDATE, coluna BC. Uma esta errada;',
-          '--      a DT_MATURITE devia apanhar a data de vencimento.',
+          '--   1. A1 31: o SFG diz CONTRACTVALUEDATE (coluna BC), o mesmo do',
+          '--      A1 30. A notice com mapeamento diz MATURITYDATE. Seguiu-se a',
+          '--      notice; falta a letra da coluna no ficheiro MERCA.',
           '--   2. Os nomes IND_TIERS_CONNU e CD_PROD_LIQ sao derivados: o SFG',
           '--      deixa o COLUMN_NAME em branco nesses dois.',
           '--   3. O SFG nao da regra de alimentacao para o A1 500 -- diz',
           '--      "RG en cours de revue par le metier".',
+          '--   4. A1 523: o SFG manda criar e por N; a notice diz "Ne pas',
+          '--      alimenter / Il n y aura pas de colonne creee". Seguiu-se o SFG.',
           '']
     return L
 
