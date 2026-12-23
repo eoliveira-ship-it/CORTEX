@@ -109,7 +109,11 @@ PLANO = {
         ('030_create_table_RE_PLANPRODUIT_LIQUIDITE.sql', None),
         ('030_create_table_RE_SEGMENT_CLI_LIQUIDITE.sql', None),
         ('030_alter_table_PACT45.sql', None),
+        ('030_create_table_RS_RECOUVREMENT.sql', None),
         ('030_spool_data_SFG.sql', '030_spool_data.sql'),
+        # BTR -- a outra base. Tablespace e GRANT por confirmar la dentro.
+        ('BTR_create_table_RS_RECOUVREMENT.sql', None),
+        ('BTR_create_table_HISTC_STATUT_RECOUV.sql', None),
         # HCRR
         ('030_create_table_SFG_HCRR.sql', None),
         ('745_create_table_HIS_SFG.sql', None),

@@ -36,7 +36,23 @@ contra o que o 1472 entregou, não contra produção.
 | `030_create_table_RE_PLANPRODUIT_LIQUIDITE.sql` | referência FPCR 500, **com os 12 INSERT** |
 | `030_create_table_RE_SEGMENT_CLI_LIQUIDITE.sql` | referência FPCR 512, **com os 33 INSERT** |
 | `030_alter_table_PACT45.sql` | 5 `ALTER TABLE`, 11 colunas (inclui a `SASNOTES.DDR_ENVOI_TIERS`) |
+| `030_create_table_RS_RECOUVREMENT.sql` | as 4 tabelas START do recouvrement, **com os 9 INSERT** |
 | `030_spool_data.sql` | o do 1472 **mais** 3 blocos de extração e 2 campos no bloco do `BTR_TIERS` |
+
+### No BTR
+
+O SFG diz, quatro vezes, *«table START … à créer dans BTR et DDR»*. São as mesmas
+quatro tabelas, com o mesmo conteúdo, nas duas bases.
+
+| ficheiro | o que é |
+|---|---|
+| `BTR_create_table_RS_RECOUVREMENT.sql` | as mesmas 4 tabelas START, para o BTR |
+| `BTR_create_table_HISTC_STATUT_RECOUV.sql` | `HISTC.OPE_STATUT_RECOUV`, o estado de recouvrement do mês anterior |
+
+**Nestes dois o `TABLESPACE` e os `GRANT` vão comentados.** Não há no repositório
+um único script do BTR de onde copiar o nome do tablespace nem o dos roles —
+inventá-los dava `ORA-01919`, e o script parava **com as tabelas já criadas**.
+Quem instalar tem de descomentar as linhas marcadas `A CONFIRMAR`.
 
 ### No HCRR
 
@@ -57,17 +73,22 @@ No DDR
 2. 030_create_table_RE_PLANPRODUIT_LIQUIDITE.sql
 3. 030_create_table_RE_SEGMENT_CLI_LIQUIDITE.sql
 4. 030_alter_table_PACT45.sql
-5. 030_spool_data.sql                      substitui o de producao
+5. 030_create_table_RS_RECOUVREMENT.sql    4 tabelas START, com os dados
+6. 030_spool_data.sql                      substitui o de producao
+
+No BTR                                     ler o A CONFIRMAR antes de correr
+7. BTR_create_table_RS_RECOUVREMENT.sql    as mesmas 4, na outra base
+8. BTR_create_table_HISTC_STATUT_RECOUV.sql
 
 No HCRR
-6. 030_create_table_SFG_HCRR.sql           cria as 3 de recepcao
-7. 745_create_table_HIS_SFG.sql            cria as 6 de historico
-8. 745_alter_table_PACT45.sql              as colunas novas nas que ja existem
-9. 745_create_pack_histo_crr.sql           substitui o package (F5, nao F9)
+9.  030_create_table_SFG_HCRR.sql          cria as 3 de recepcao
+10. 745_create_table_HIS_SFG.sql           cria as 6 de historico
+11. 745_alter_table_PACT45.sql             as colunas novas nas que ja existem
+12. 745_create_pack_histo_crr.sql          substitui o package (F5, nao F9)
 ```
 
-Os 1 a 4 não têm dependências entre si. O 8 **tem** de vir antes do 9: a
-procedure refere colunas que o 8 cria.
+Os 1 a 5 não têm dependências entre si, e o BTR (7 e 8) é independente do resto.
+O 11 **tem** de vir antes do 12: a procedure refere colunas que o 11 cria.
 
 ---
 
@@ -119,8 +140,9 @@ Medido no `pack_histo_crr.sql` de produção: das **76** procedures que enchem o
 |---|---|
 | os **`.ctl`** do SQL\*Loader | o `745_CHARGEMENT_HISTO_9M_7ANS.sh` mostra que cada tabela tem um `$CTL/745_<TABELA>.ctl`, mas **não há nenhum `.ctl` no repositório** — nem para as 180 que já se carregam. Sem um exemplo real é adivinhar. **Pedir um à DSID.** |
 | os blocos de spool da **`SURETE_M3`**, **`CREDIT_P3`** e **`TIE_TIERS_C2`** | o package historiza-as a partir de `CRR.SURETE_M3`, `CRR.CREDIT_P3` e `CRR.TIE_TIERS_C2`, logo alguém escreve esses fluxos — mas não é nenhum dos spools que temos. **Falta o ficheiro.** |
-| as colunas do **CRR ADAPTE / MERCA** | o SFG remete-as para o `Notice PACTV4.5_Adapté_Adapted_V45.00 -mapping.xlsx`, que não temos |
-| as colunas do **E01** e do **E02** | o próprio SFG diz, duas vezes, que vêm *«dans une 2éme version de ce document»* |
+| as colunas do **CRR ADAPTE / MERCA** | o SFG V3.0 de 21/12 passou a listá-las (8 campos, com a coluna do ficheiro MERCA para cada um), mas **3 das 8 vêm sem nome de coluna** |
+| as colunas do **E02** (P1/P2) | chegaram no SFG V3.0 de 21/12 — mas **as 14 linhas da tabela «Création de champs» têm o `COLUMN_NAME` em branco**. Sem nome não há `ALTER TABLE` |
+| as colunas do **E01** | continuam prometidas para outra versão |
 | a linha no **`745_CHARGEMENT_HISTO_9M_7ANS.sh`** | as 3 tabelas novas precisam de um `charger_table_start`; ficou de fora por indicação sua |
 
 ## O que é proposta, e não medida
@@ -132,3 +154,41 @@ Medido no `pack_histo_crr.sql` de produção: das **76** procedures que enchem o
 | **uma** tabela FPCR em vez de duas | o SFG deixa a pergunta em aberto; o `OBJ_MAITRE` já distingue P1/P2/P3C. Ver o comentário no fim do `030_create_table_FPCR_CREDIT.sql` |
 | as decimais do **`VL_INDEX_EN_COURS`** | o SFG diz só `NUM(11)`; está `NUMBER(10,5)` por analogia com o `P1 22.13` |
 | **quem chama** as `p_histo_*` novas | o `pack_histo_crr` não tem despachante interno: as 180 são chamadas de fora |
+| o **tablespace e os GRANT** dos dois scripts do BTR | comentados; não há no repositório um só script do BTR de onde copiar |
+| as **3 primeiras colunas** da `HISTC.OPE_STATUT_RECOUV` | o SFG lista duas colunas e com essas duas a regra que a tabela serve não se escreve. Ver abaixo |
+| o **nome** da tabela do HISTC | o SFG diz só *«une table dans HISTC de BTR»* |
+
+---
+
+## As tabelas START: o que se corrigiu do documento
+
+Os cabeçalhos das quatro tabelas do SFG **não batem com os dados que estão por
+baixo**. Cada correção está marcada com `-- SFG:` no script. Nenhuma toca nos
+**valores** — só em nomes de coluna e num caractere de espaço.
+
+| onde | o SFG diz | ficou | porquê |
+|---|---|---|---|
+| `RS_PRES_RECOUVREMENT` | `CIDE_PRES_RECOUVREMENT` | `CODE_PRES_RECOUVREMENT` | gralha; as outras três dizem `CODE_` |
+| `RS_DIFF_AMORTISS` | `LIB_MODE_CALC_INTERETS_FR` | `LIB_DIFF_AMORTISS_EN` | o nome vem doutra tabela, e os dados por baixo são inglês |
+| `RS_PRES_RECOUVREMENT` | `_EN` na 2ª coluna, sem sufixo na 3ª | `_FR` e depois `_EN` | o cabeçalho está trocado em relação aos dados. Seguiram-se **os dados** |
+| valores ingleses da `RS_PRES_RECOUVREMENT` | vêm com espaço inquebrável (`U+00A0`) | espaço normal | um NBSP dentro de um valor de referência nunca casaria num `WHERE` |
+
+O `valida_start_pact45.py` **abre o `.docx`** e compara os `INSERT` linha a linha
+com as tabelas do documento. Não compara com o gerador — isso só provava que o
+gerador concorda consigo próprio. Testado ao contrário: trocar `CONTENTIEUX` por
+`CONTENTIEU` dá erro, e esse engano não daria erro nenhum no Oracle.
+
+## A tabela do HISTC: o que o SFG dá não chega
+
+O SFG lista duas colunas — `CODE_STATUT_REC` e `LIB_STATUT_REC_FR`. Mas a regra
+que a tabela serve diz *«pour chaque opération»* e *«par rapport à la valeur du
+mois précédent»*, e nessas duas colunas **não há nem operação nem mês**: não dá
+para escrever o `WHERE`.
+
+Acrescentaram-se três, cada uma marcada no script: `DT_ARRETE`, `ID_OPERATION` e
+`CD_SYS_INT` (a `ID_OPERATION` só é única com o sistema de origem — é o que se vê
+na `BTR_OPE_PARTENAIRE_POOL`, o único modelo que temos). A `LIB_STATUT_REC_FR`
+fica porque o SFG a pede, mas é desnormalizada: já está na
+`RS_STATUT_RECOUVREMENT`.
+
+**Isto é pergunta para a Marsila**, não decisão nossa.
