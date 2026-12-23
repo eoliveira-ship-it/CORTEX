@@ -7,7 +7,7 @@
 QUAL E A "TABLE D'INTEGRATION DU FICHIER MERCA"
 ----------------------------------------------
 O SFG nao lhe da o nome, mas a notice com mapeamento (Notice PACTV4.5_Adapte_
-Adapted_V45.00 -mapping.xlsx, coluna "Table DDR") da: A1_DEGRADE_GMBH. O spool
+Adapted_V45-mapping V2.xlsx, coluna "Table DDR") da: A1_DEGRADE_GMBH. O spool
 confirma -- o 030_spool_Extract_CRRADAP_vPACT.sql tem tres blocos, e o codigo de
 origem no campo 0.3 distingue-os --
 
@@ -36,14 +36,22 @@ fluxo NAO MUDA DE TAMANHO -- e o valida_merca_pact45.py prova-o.
 A DT_MATURITE VEM DO MATURITYDATE, E NAO DO QUE O SFG DIZ
 --------------------------------------------------------
 O SFG da CONTRACTVALUEDATE, coluna BC, para o A1 30 E para o A1 31. A notice com
-mapeamento da MATURITYDATE para o A1 31. Segue-se a notice; a letra da coluna no
-ficheiro MERCA fica por confirmar.
+mapeamento da MATURITYDATE para o A1 31, coluna BB (V2 de 23/12). Segue-se a
+notice.
 
-O A1 523 ESTA EM CONTRADICAO
-----------------------------
-O SFG lista-o nos campos a criar e manda por 'N'. A notice diz "Ne pas
-alimenter / Il n'y aura pas de colonne cree pour ce champ". Segue-se o SFG, que
-e mais recente, ate a MOA responder.
+O A1 523 SAI SEMPRE 'N'
+-----------------------
+O SFG e a V2 da notice dizem os dois 'N'. O que falta saber e se e precisa a
+coluna: o SFG lista-a, a notice nao lhe da nome. Fica criada ate a MOA responder.
+
+O A1 500 SAI DO TIPO DE RISCO
+-----------------------------
+A V2 da notice manda traduzir o tipo de risco pela RE_PLANPRODUIT_LIQUIDITE. Aqui
+o tipo de risco e o da propria linha MERCA (RISKTYPE, A1 2.0). Se a coluna
+CD_PROD_LIQ vier preenchida na tabela, vale ela; se nao, a tabela de referencia.
+Os quatro tipos sem valor (SIG201, TRE100, TRE401, TRE504) saem em branco. E uma
+sub-consulta e nao um JOIN: um tipo de risco desconhecido nao pode tirar a linha
+do fluxo. A chave da tabela garante no maximo um valor.
 
 DOIS NOMES SAO DERIVADOS, NAO LIDOS
 -----------------------------------
@@ -61,7 +69,8 @@ import sys
 
 NL = '\r\n'
 DATA = '23/12/2026'
-VERSAO = '2026-12-23b'
+VERSAO = '2026-12-23c'
+REFERENCIA = 'RE_PLANPRODUIT_LIQUIDITE'
 
 TABELA = 'A1_DEGRADE_GMBH'
 BASE = '030_spool_Extract_CRRADAP_vPACT.sql'
@@ -80,10 +89,10 @@ CAMPOS = [
     ('A1 500', 'CD_PROD_LIQ', 'VARCHAR2(12)', 12, None, None, True),
     ('A1 29', 'DT_ENGAGEMENT', 'DATE', 8, 'COMMITMENTDATE', 'BD', False),
     ('A1 30', 'DT_VAL_PRIS_EFF', 'DATE', 8, 'CONTRACTVALUEDATE', 'BC', False),
-    ('A1 31', 'DT_MATURITE', 'DATE', 8, 'MATURITYDATE', None, False),
+    ('A1 31', 'DT_MATURITE', 'DATE', 8, 'MATURITYDATE', 'BB', False),
 ]
 
-# O SFG diz, para o A1 523, "mettre N par defaut", e nao da regra para o A1 500.
+# O SFG diz, para o A1 523, "mettre N par defaut".
 DEFEITO = {'IND_TIERS_CONNU': "'N'"}
 
 
@@ -149,14 +158,14 @@ def ddl():
     L += ['COMMIT;', '',
           '-- A CONFIRMAR COM A MOA',
           '--   1. A1 31: o SFG diz CONTRACTVALUEDATE (coluna BC), o mesmo do',
-          '--      A1 30. A notice com mapeamento diz MATURITYDATE. Seguiu-se a',
-          '--      notice; falta a letra da coluna no ficheiro MERCA.',
+          '--      A1 30. A notice com mapeamento V2 diz MATURITYDATE, coluna BB.',
+          '--      Seguiu-se a notice.',
           '--   2. Os nomes IND_TIERS_CONNU e CD_PROD_LIQ sao derivados: o SFG',
           '--      deixa o COLUMN_NAME em branco nesses dois.',
-          '--   3. O SFG nao da regra de alimentacao para o A1 500 -- diz',
-          '--      "RG en cours de revue par le metier".',
-          '--   4. A1 523: o SFG manda criar e por N; a notice diz "Ne pas',
-          '--      alimenter / Il n y aura pas de colonne creee". Seguiu-se o SFG.',
+          '--   3. A1 500: sem valor na tabela, o spool vai buscar a',
+          '--      %s pelo CD_TYPE_RISQUE. A' % REFERENCIA,
+          '--      notice V2 da a regra mas chama-lhe provisoria.',
+          '--   4. A1 523: sai sempre N. Falta confirmar se a coluna e precisa.',
           '']
     return L
 
@@ -166,6 +175,11 @@ def expressao(col, tipo, larg):
     if tipo == 'DATE':
         return ("RPAD(TRANSLATE( NVL(to_char(C_ENR.%s, 'YYYYMMDD'), ' '), "
                 "';', '.'), %d )" % (col, larg))
+    if col == 'CD_PROD_LIQ':
+        return ("RPAD(TRANSLATE( COALESCE(C_ENR.CD_PROD_LIQ, "
+                "(SELECT R.CD_PROD_LIQ FROM %s R "
+                "WHERE R.CD_TYPE_RISQUE = C_ENR.CD_TYPE_RISQUE), ' '), "
+                "';', '.'), %d )" % (REFERENCIA, larg))
     d = DEFEITO.get(col, "' '")
     return ("RPAD(TRANSLATE( NVL(C_ENR.%s, %s), ';', '.'), %d )"
             % (col, d, larg))

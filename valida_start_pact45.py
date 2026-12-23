@@ -87,7 +87,8 @@ def colunas(caminho, tabela):
         s = l.strip()
         if s.startswith('CONSTRAINT'):
             continue
-        c = re.match(r'([A-Z][A-Z0-9_]*)\s+(VARCHAR2\(\d+\)|DATE|NUMBER\S*)', s)
+        c = re.match(r'([A-Z][A-Z0-9_]*)\s+(VARCHAR2\([^)]*\)|CHAR\([^)]*\)'
+                     r'|DATE|NUMBER\S*)', s)
         if c:
             cols.append((c.group(1), c.group(2)))
     return cols
@@ -165,7 +166,21 @@ def main():
         if not mau:
             print('   %-46s virgulas certas' % f)
 
-    print('6) codificacao e fins de linha')
+    print('6) os tipos do formulario START, e os textos cabem neles')
+    for f in (G.DDR_OUT, G.BTR_OUT):
+        sql = do_sql(f)
+        for nome, _cod, _obj, _c, _l in G.START:
+            tipos = [t for _n, t in colunas(f, nome)]
+            if tipos != ['CHAR(1 BYTE)', 'VARCHAR2(50 CHAR)',
+                         'VARCHAR2(50 CHAR)']:
+                mal('%s %s: tipos %r' % (f, nome, tipos))
+            for v in sql.get(nome, []):
+                if len(v[0]) != 1 or max(len(v[1]), len(v[2])) > 50:
+                    mal('%s %s: %r nao cabe' % (f, nome, v))
+    if not erros:
+        print('   CHAR(1 BYTE) e VARCHAR2(50 CHAR) nas 4 tabelas, nas 2 bases')
+
+    print('7) codificacao e fins de linha')
     for f in (G.DDR_OUT, G.BTR_OUT, G.HISTC_OUT):
         raw = io.open(f, 'rb').read()
         if raw.count(b'\r\n') != raw.count(b'\n'):

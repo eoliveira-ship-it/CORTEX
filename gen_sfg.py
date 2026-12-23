@@ -10,11 +10,13 @@ O QUE FAZ
 2. as seis tabelas de historico (as tres x CRR_2A e CRR_10A);
 3. os blocos de extraccao das tres no 030_spool_data.sql;
 4. as tres procedures p_histo_* no pack_histo_crr.sql;
-5. as colunas novas dos ALTER nas quatro procedures que ja existem
-   (SURETE_M3, BTR_TIERS, TIE_TIERS_C2, CREDIT_P3), nas duas listas de cada um
-   dos dois INSERT -- 16 listas;
-6. as duas colunas novas do BTR_TIERS no bloco de spool que ja existe, com o
-   linesize corrigido.
+5. as colunas novas dos ALTER nas procedures que ja existem, para sete tabelas
+   (SURETE_M3, BTR_TIERS, TIE_TIERS_C2, CREDIT_P3, ENG_CORP_P1, ENG_CORP_P2,
+   SURETE_M1), nas duas listas de cada um dos dois INSERT -- 28 listas;
+6. as colunas novas nos quatro blocos de spool que ja existem (BTR_TIERS,
+   ENG_CORP_P1, ENG_CORP_P2, SURETE_M1), com o linesize corrigido.
+
+Os nomes das colunas do P1, P2 e M1 vem do gen_p1p2_pact45.py: corre-se antes.
 
 PARTE DO 1472, NAO DA PRODUCAO
 ------------------------------
@@ -35,8 +37,8 @@ O QUE NAO ESTA AQUI, E PORQUE
    pack_histo_crr historiza-as a partir de CRR.SURETE_M3, CRR.CREDIT_P3 e
    CRR.TIE_TIERS_C2, logo alguem escreve esses fluxos -- mas nao e nenhum dos
    spools que temos (030_spool_data.sql nem 030_spool_9M.sql). Falta o ficheiro.
-*  AS COLUNAS DO CRR ADAPTE / MERCA. O SFG remete-as para o
-   "Notice PACTV4.5_Adapte_Adapted_V45.00 -mapping.xlsx", que nao temos.
+*  AS COLUNAS DO CRR ADAPTE / MERCA. Saem do gen_merca_pact45.py. A
+   A1_DEGRADE_GMBH nao tem historico no HCRR; pergunta C.2 a MOA.
 """
 import io
 import re
@@ -52,7 +54,12 @@ DDL_NOVAS = ['030_create_table_FPCR_CREDIT.sql',
              # "Toutes les nouvelles donnees creees sont a historiser dans
              # HCRR". So entra a versao do DDR -- o HCRR le do DDR, nao do BTR.
              '030_create_table_RS_RECOUVREMENT.sql']
-ALTER = '030_alter_table_PACT45.sql'
+ALTERS = ['030_alter_table_PACT45.sql', '030_alter_table_PACT45_P1P2.sql']
+
+# Os tipos que se aceitam num DDL. O CHAR(n BYTE) e o VARCHAR2(n CHAR) sao os do
+# formulario START; sem eles aqui a coluna era ignorada sem erro nenhum.
+TIPO = (r'(VARCHAR2\(\d+(?: CHAR| BYTE)?\)|CHAR\(\d+(?: CHAR| BYTE)?\)'
+        r'|NUMBER\([\d,]+\)|NUMBER|DATE)')
 
 BASE_SPOOL = '030_spool_data_1472.sql'
 BASE_PACK = 'pack_histo_crr_1472.sql'
@@ -64,7 +71,7 @@ DDL_CRR = '030_create_table_SFG_HCRR.sql'
 DDL_HIS = '745_create_table_HIS_SFG.sql'
 
 NL = '\r\n'
-VERSAO = '2026-12-17a'
+VERSAO = '2026-12-23a'
 DATA = '17/12/2026'
 HISTORICO = 'SFG PACT 4.5 - historisation FPCR'
 REGUA = '-' * 78
@@ -94,7 +101,15 @@ INDICES = {
 }
 # As quatro que o ALTER toca E que o pack_histo_crr historiza. A
 # SASNOTES.DDR_ENVOI_TIERS nao entra: nao ha HIS_DDR_ENVOI_TIERS.
-HISTORIZADAS = ['SURETE_M3', 'BTR_TIERS', 'TIE_TIERS_C2', 'CREDIT_P3']
+HISTORIZADAS = ['SURETE_M3', 'BTR_TIERS', 'TIE_TIERS_C2', 'CREDIT_P3',
+                'ENG_CORP_P1', 'ENG_CORP_P2', 'SURETE_M1']
+
+# As que tem bloco no 030_spool_data.sql, e o nome do ficheiro que o bloco
+# escreve: o do P1 e o do P2 nao tem o nome da tabela.
+SPOOLS = {'BTR_TIERS': 'BTR_TIERS',
+          'ENG_CORP_P1': 'ENG_ENCOURS_CORPORATE',
+          'ENG_CORP_P2': 'ENG_ENCOURS_CORP_PNU',
+          'SURETE_M1': 'SURETE_M1'}
 
 MARCA = '-- SFG PACT 4.5'
 
@@ -122,7 +137,7 @@ def tabelas(caminho):
             if s.startswith('CONSTRAINT'):
                 continue
             c = re.match(r'([A-Z][A-Z0-9_]*)\s+'
-                         r'(VARCHAR2\(\d+\)|NUMBER\([\d,]+\)|NUMBER|DATE)', s)
+                         + TIPO, s)
             if c:
                 cols.append((c.group(1), c.group(2)))
         out.append((m.group(1), cols))
@@ -131,10 +146,9 @@ def tabelas(caminho):
 
 def alteracoes():
     """{tabela: [(coluna, tipo)]} a partir dos ALTER TABLE, sem o SASNOTES."""
-    t, _ = enc.le(ALTER)
     out = {}
     alvo = None
-    for l in ls(t):
+    for l in [x for f in ALTERS for x in ls(enc.le(f)[0])]:
         s = l.strip()
         if s.startswith('--'):
             continue
@@ -148,7 +162,7 @@ def alteracoes():
                 alvo = None
                 continue
             c = re.match(r'([A-Z][A-Z0-9_]*)\s+'
-                         r'(VARCHAR2\(\d+\)|NUMBER\([\d,]+\)|NUMBER|DATE)', s)
+                         + TIPO, s)
             if c:
                 out[alvo].append((c.group(1), c.group(2)))
     return {k: v for k, v in out.items() if k in HISTORIZADAS}
@@ -158,8 +172,8 @@ def alteracoes():
 
 def larg(t):
     """Os mesmos octetos que o gen_hcrr.py conta."""
-    if t.startswith('VARCHAR2'):
-        return int(re.search(r'\((\d+)\)', t).group(1))
+    if t.startswith(('VARCHAR2', 'CHAR')):
+        return int(re.search(r'\((\d+)', t).group(1))
     if t == 'DATE':
         return 8                                 # YYYYMMDD, como a cadeia
     m = re.search(r'\(([\d,]+)\)', t)
@@ -264,14 +278,14 @@ def bloco_spool(tab, cols):
     return L, linha
 
 
-def patch_btr_tiers(linhas, novas):
-    """As duas colunas novas no bloco do BTR_TIERS, e o linesize a subir."""
+def patch_spool(linhas, tab, novas):
+    """As colunas novas no bloco de spool da tabela, e o linesize a subir."""
     i = next((n for n, l in enumerate(linhas)
-              if '030_FLUX_2M_BTR_TIERS.txt' in l), None)
+              if '030_FLUX_2M_%s.txt' % SPOOLS[tab] in l), None)
     if i is None:
-        raise SystemExit('nao achei o bloco do BTR_TIERS em %s' % BASE_SPOOL)
+        raise SystemExit('nao achei o bloco da %s em %s' % (tab, BASE_SPOOL))
     j = next(n for n in range(i, len(linhas))
-             if linhas[n].strip().lower() == 'from btr_tiers;')
+             if linhas[n].strip().lower() == 'from %s;' % tab.lower())
     for c, t in reversed(novas):
         linhas.insert(j, "||'~'||%s %s" % (campo(c, t), MARCA))
     # O linesize: o SET mais proximo acima do spool.
@@ -298,7 +312,7 @@ def escreve_spool(novas_tabs, alt):
         if '030_FLUX_2M_%s.txt' % tab in t:
             raise SystemExit('%s ja extrai a %s' % (BASE_SPOOL, tab))
     linhas = ls(t)
-    velho, novo = patch_btr_tiers(linhas, alt['BTR_TIERS'])
+    mexidos = {tab: patch_spool(linhas, tab, alt[tab]) for tab in SPOOLS}
     # os blocos novos entram antes do ultimo "spool off;"
     fim = max(n for n, l in enumerate(linhas) if l.strip() == 'spool off;')
     bloco = []
@@ -310,7 +324,7 @@ def escreve_spool(novas_tabs, alt):
     linhas[fim + 1:fim + 1] = bloco
     saida = marca(NL.join(linhas))
     io.open(SPOOL_OUT, 'w', encoding=cod, newline='').write(saida)
-    return cod, larguras, velho, novo
+    return cod, larguras, mexidos
 
 
 def marca(t):
@@ -398,23 +412,22 @@ def bloco_procedure(tab, cols):
     return L
 
 
-def patch_procedure(linhas, proc, tab, novas):
+def patch_procedure(linhas, tab, novas):
     """As colunas novas nas quatro listas (INSERT e SELECT, 2A e 10A).
 
     Nao se reescreve nenhuma linha que ja la esteja: so se acrescentam linhas,
     com a indentacao da linha de cima, para o diff ficar legivel.
+
+    Procura-se pelo INSERT na HIS_<tabela>, nao pelo nome da procedure: a
+    ENG_CORP_P1 e a ENG_CORP_P2 estao na p_histo_eng_encours_corporate e a
+    SURETE_M1 na p_histo_surete_pers, cada uma com outras tabelas ao lado.
     """
-    i = next((n for n, l in enumerate(linhas)
-              if l.strip().upper().startswith('PROCEDURE %s IS' % proc.upper())),
-             None)
-    if i is None:
-        raise SystemExit('nao achei a PROCEDURE %s em %s' % (proc, BASE_PACK))
-    j = next(n for n in range(i, len(linhas))
-             if linhas[n].strip().upper().startswith('END %s;' % proc.upper()))
+    j = len(linhas)
     pontos = []
-    n = i
+    n = 0
     while n < j:
-        if re.match(r'\s*INSERT INTO\s+CRR_(2A|10A)\.', linhas[n], re.I):
+        if re.match(r'\s*INSERT INTO\s+CRR_(2A|10A)\.HIS_%s\b' % tab,
+                    linhas[n], re.I):
             # o ")" que fecha a lista do INSERT
             fecha = next(k for k in range(n + 1, j) if linhas[k].strip() == ')')
             # o "from" que fecha a lista do SELECT
@@ -425,7 +438,7 @@ def patch_procedure(linhas, proc, tab, novas):
         n += 1
     if len(pontos) != 4:
         raise SystemExit('%s: achei %d pontos de insercao, esperava 4'
-                         % (proc, len(pontos)))
+                         % (tab, len(pontos)))
     for p in sorted(pontos, reverse=True):
         base = linhas[p - 1]
         ind = re.match(r'\s*', base).group(0)
@@ -447,11 +460,7 @@ def escreve_pack(novas_tabs, alt):
     # 1. as colunas novas nas procedures que ja existem
     feitos = {}
     for tab in HISTORIZADAS:
-        proc = next(l.strip()[len('PROCEDURE '):].rstrip(' IS')
-                    for l in linhas
-                    if re.match(r'\s*PROCEDURE\s+p_histo_%s\s+IS' % tab,
-                                l.strip(), re.I))
-        feitos[tab] = patch_procedure(linhas, proc, tab, alt[tab])
+        feitos[tab] = patch_procedure(linhas, tab, alt[tab])
 
     # 2. as procedures novas, de tras para a frente
     t2 = NL.join(linhas)
@@ -526,11 +535,12 @@ def main():
     print('   %-44s %d tabelas de recepcao' % (DDL_CRR, len(novas)))
     print('   %-44s %d tabelas de historico' % (DDL_HIS, 2 * len(novas)))
 
-    cod, larguras, velho, novo = escreve_spool(novas, alt)
+    cod, larguras, mexidos = escreve_spool(novas, alt)
     print('   %-44s (de %s, %s)' % (SPOOL_OUT, BASE_SPOOL, cod))
     for tab, w in larguras.items():
         print('      %-26s linesize %d' % (tab, w))
-    print('      %-26s linesize %d -> %d' % ('BTR_TIERS', velho, novo))
+    for tab, (velho, novo) in mexidos.items():
+        print('      %-26s linesize %d -> %d' % (tab, velho, novo))
 
     cod, feitos = escreve_pack(novas, alt)
     print('   %-44s (de %s, %s)' % (PACK_OUT, BASE_PACK, cod))

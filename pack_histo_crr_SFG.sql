@@ -4609,6 +4609,7 @@ BEGIN
 	,SYS_GEST_SRC --KLx (GHU) - 03/12/2021 - US265 - Leasing - CRR Corporate - Score 7 'Systeme de gestion source'	
     ,METHOD_BALE_GARANT
     ,METHOD_BALE_GARANT_CALC_SIMUL				
+    ,CD_PROD_LIQ -- SFG PACT 4.5
 	)
     SELECT
         DT_ARRETE,
@@ -4685,6 +4686,7 @@ BEGIN
 	,SYS_GEST_SRC --KLx (GHU) - 03/12/2021 - US265 - Leasing - CRR Corporate - Score 7 'Systeme de gestion source'	
     ,METHOD_BALE_GARANT
     ,METHOD_BALE_GARANT_CALC_SIMUL	    					
+    ,CD_PROD_LIQ -- SFG PACT 4.5
     FROM CRR.SURETE_M1;
     COMMIT;
 
@@ -4980,6 +4982,7 @@ BEGIN
 	,SYS_GEST_SRC --KLx (GHU) - 03/12/2021 - US265 - Leasing - CRR Corporate - Score 7 'Systeme de gestion source'
 	,METHOD_BALE_GARANT
 	,METHOD_BALE_GARANT_CALC_SIMUL	      						
+	,CD_PROD_LIQ -- SFG PACT 4.5
 	)
     SELECT
         DT_ARRETE,
@@ -5056,6 +5059,7 @@ BEGIN
 	,SYS_GEST_SRC --KLx (GHU) - 03/12/2021 - US265 - Leasing - CRR Corporate - Score 7 'Systeme de gestion source'		
 	,METHOD_BALE_GARANT
 	,METHOD_BALE_GARANT_CALC_SIMUL	    				
+	,CD_PROD_LIQ -- SFG PACT 4.5
     FROM CRR_2A.HIS_SURETE_M1
     WHERE DT_ARRETE < add_months(g_dt_arrete, -g_nb_mois_purge_2ans);
     COMMIT;
@@ -5780,6 +5784,13 @@ CD_MOTIF_SCO_LC0267,
     ,TX_DSCR
     ,TX_DSCR_PREC
     ,CD_METH_IFRS9_PD_ORIG --projet OMP - sous-tache SIRL-279 :: ajout du champ P1 2.99
+    ,IND_DIFF_AMORT -- SFG PACT 4.5
+    ,IND_DERIV_COUV -- SFG PACT 4.5
+    ,IND_PRES_RECOUV -- SFG PACT 4.5
+    ,CD_TYP_RECOUV -- SFG PACT 4.5
+    ,CD_STAT_RECOUV -- SFG PACT 4.5
+    ,IND_MULTI_FIN -- SFG PACT 4.5
+    ,IND_EXP_FINC -- SFG PACT 4.5
     )
 select DT_ARRETE 	    ,
     CD_CONSO_CPT            ,
@@ -6127,6 +6138,13 @@ CD_MOTIF_SCO_LC0267,
     ,TX_DSCR
     ,TX_DSCR_PREC
     ,CD_METH_IFRS9_PD_ORIG --projet OMP - sous-tache SIRL-279 :: ajout du champ P1 2.99
+    ,IND_DIFF_AMORT -- SFG PACT 4.5
+    ,IND_DERIV_COUV -- SFG PACT 4.5
+    ,IND_PRES_RECOUV -- SFG PACT 4.5
+    ,CD_TYP_RECOUV -- SFG PACT 4.5
+    ,CD_STAT_RECOUV -- SFG PACT 4.5
+    ,IND_MULTI_FIN -- SFG PACT 4.5
+    ,IND_EXP_FINC -- SFG PACT 4.5
   from CRR.ENG_CORP_P1;
 COMMIT;
 
@@ -6477,6 +6495,13 @@ CD_Meth_IFRS9_PD,
     ,TX_DSCR
     ,TX_DSCR_PREC
     ,CD_METH_IFRS9_PD_ORIG --projet OMP - sous-tache SIRL-279 :: ajout du champ P1 2.99
+    ,IND_DIFF_AMORT -- SFG PACT 4.5
+    ,IND_DERIV_COUV -- SFG PACT 4.5
+    ,IND_PRES_RECOUV -- SFG PACT 4.5
+    ,CD_TYP_RECOUV -- SFG PACT 4.5
+    ,CD_STAT_RECOUV -- SFG PACT 4.5
+    ,IND_MULTI_FIN -- SFG PACT 4.5
+    ,IND_EXP_FINC -- SFG PACT 4.5
     )
 select DT_ARRETE 	        ,
     CD_CONSO_CPT            ,
@@ -6823,6 +6848,13 @@ select DT_ARRETE 	        ,
     ,TX_DSCR
     ,TX_DSCR_PREC
     ,CD_METH_IFRS9_PD_ORIG --projet OMP - sous-tache SIRL-279 :: ajout du champ P1 2.99
+    ,IND_DIFF_AMORT -- SFG PACT 4.5
+    ,IND_DERIV_COUV -- SFG PACT 4.5
+    ,IND_PRES_RECOUV -- SFG PACT 4.5
+    ,CD_TYP_RECOUV -- SFG PACT 4.5
+    ,CD_STAT_RECOUV -- SFG PACT 4.5
+    ,IND_MULTI_FIN -- SFG PACT 4.5
+    ,IND_EXP_FINC -- SFG PACT 4.5
   from CRR_2A.HIS_ENG_CORP_P1
  WHERE DT_ARRETE < add_months(g_dt_arrete, -g_nb_mois_purge_2ans);
 COMMIT;
@@ -7024,6 +7056,12 @@ INSERT INTO CRR_2A.HIS_ENG_CORP_P2
 	,TX_DSCR
 	,TX_DSCR_PREC
     ,CD_METH_IFRS9_PD_ORIG --projet OMP - sous-tache SIRL-279 :: ajout du champ P2 6.99
+    ,IND_DIFF_AMORT -- SFG PACT 4.5
+    ,IND_PRES_RECOUV -- SFG PACT 4.5
+    ,CD_TYP_RECOUV -- SFG PACT 4.5
+    ,CD_STAT_RECOUV -- SFG PACT 4.5
+    ,IND_MULTI_FIN -- SFG PACT 4.5
+    ,IND_EXP_FINC -- SFG PACT 4.5
     )
   Select DT_ARRETE 		,
 	CD_CONSO_CPT 		,
@@ -7220,6 +7258,12 @@ INSERT INTO CRR_2A.HIS_ENG_CORP_P2
 	,TX_DSCR
 	,TX_DSCR_PREC
     ,CD_METH_IFRS9_PD_ORIG --projet OMP - sous-tache SIRL-279 :: ajout du champ P2 6.99
+    ,IND_DIFF_AMORT -- SFG PACT 4.5
+    ,IND_PRES_RECOUV -- SFG PACT 4.5
+    ,CD_TYP_RECOUV -- SFG PACT 4.5
+    ,CD_STAT_RECOUV -- SFG PACT 4.5
+    ,IND_MULTI_FIN -- SFG PACT 4.5
+    ,IND_EXP_FINC -- SFG PACT 4.5
   From CRR.ENG_CORP_P2;
 COMMIT;
 
@@ -7419,6 +7463,12 @@ INSERT INTO CRR_10A.HIS_ENG_CORP_P2
 	,TX_DSCR
 	,TX_DSCR_PREC
     ,CD_METH_IFRS9_PD_ORIG --projet OMP - sous-tache SIRL-279 :: ajout du champ P2 6.99
+    ,IND_DIFF_AMORT -- SFG PACT 4.5
+    ,IND_PRES_RECOUV -- SFG PACT 4.5
+    ,CD_TYP_RECOUV -- SFG PACT 4.5
+    ,CD_STAT_RECOUV -- SFG PACT 4.5
+    ,IND_MULTI_FIN -- SFG PACT 4.5
+    ,IND_EXP_FINC -- SFG PACT 4.5
     )
   Select DT_ARRETE 		,
 	CD_CONSO_CPT 		,
@@ -7615,6 +7665,12 @@ INSERT INTO CRR_10A.HIS_ENG_CORP_P2
 	,TX_DSCR
 	,TX_DSCR_PREC
     ,CD_METH_IFRS9_PD_ORIG --projet OMP - sous-tache SIRL-279 :: ajout du champ P2 6.99
+    ,IND_DIFF_AMORT -- SFG PACT 4.5
+    ,IND_PRES_RECOUV -- SFG PACT 4.5
+    ,CD_TYP_RECOUV -- SFG PACT 4.5
+    ,CD_STAT_RECOUV -- SFG PACT 4.5
+    ,IND_MULTI_FIN -- SFG PACT 4.5
+    ,IND_EXP_FINC -- SFG PACT 4.5
   From CRR_2A.HIS_ENG_CORP_P2
  WHERE DT_ARRETE < add_months(g_dt_arrete, -g_nb_mois_purge_2ans);
 COMMIT;

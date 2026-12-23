@@ -109,6 +109,7 @@ PLANO = {
         ('030_create_table_RE_PLANPRODUIT_LIQUIDITE.sql', None),
         ('030_create_table_RE_SEGMENT_CLI_LIQUIDITE.sql', None),
         ('030_alter_table_PACT45.sql', None),
+        ('030_alter_table_PACT45_P1P2.sql', None),
         ('030_create_table_RS_RECOUVREMENT.sql', None),
         ('030_alter_table_MERCA.sql', None),
         ('030_spool_data_SFG.sql', '030_spool_data.sql'),
@@ -124,6 +125,7 @@ PLANO = {
         ('030_create_table_SFG_HCRR.sql', None),
         ('745_create_table_HIS_SFG.sql', None),
         ('745_alter_table_PACT45.sql', None),
+        ('745_alter_table_PACT45_P1P2.sql', None),
         ('pack_histo_crr_SFG.sql', '745_create_pack_histo_crr.sql'),
         # as bases, para o diff
         ('030_spool_data_1472.sql', '030_spool_data_BASE_1472.sql'),
@@ -192,7 +194,9 @@ def orfaos():
         if not os.path.isdir(dir_):
             continue
         for f in sorted(os.listdir(dir_)):
-            if f not in nomes and not f.endswith('.md'):
+            # so scripts: os documentos da MOA tambem vivem nestas pastas, e
+            # sugerir um "git rm" deles era mandar apagar as fontes.
+            if f not in nomes and f.lower().endswith(('.sql', '.sh')):
                 fora.append(os.path.relpath(os.path.join(dir_, f), RAIZ))
     return fora
 

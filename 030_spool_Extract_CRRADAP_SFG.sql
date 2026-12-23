@@ -375,7 +375,7 @@ select
        RPAD(TRANSLATE( NVL(C_ENR.ID_TIERS_CORP, ' '), ';', '.'), 20 )||';'||   -- A1 86.3      SFG PACT 4.5
        RPAD(' ', 20)||';'||   -- A1 86.4      NOVO
        RPAD(' ', 20)||';'||   -- A1 86.5      NOVO
-       RPAD(TRANSLATE( NVL(C_ENR.CD_PROD_LIQ, ' '), ';', '.'), 12 )||';'||   -- A1 500       SFG PACT 4.5
+       RPAD(TRANSLATE( COALESCE(C_ENR.CD_PROD_LIQ, (SELECT R.CD_PROD_LIQ FROM RE_PLANPRODUIT_LIQUIDITE R WHERE R.CD_TYPE_RISQUE = C_ENR.CD_TYPE_RISQUE), ' '), ';', '.'), 12 )||';'||   -- A1 500       SFG PACT 4.5
        RPAD(TRANSLATE( NVL(to_char(C_ENR.DT_ENGAGEMENT, 'YYYYMMDD'), ' '), ';', '.'), 8 )||';'||   -- A1 29        SFG PACT 4.5
        RPAD(TRANSLATE( NVL(to_char(C_ENR.DT_VAL_PRIS_EFF, 'YYYYMMDD'), ' '), ';', '.'), 8 )||';'||   -- A1 30        SFG PACT 4.5
        RPAD(TRANSLATE( NVL(to_char(C_ENR.DT_MATURITE, 'YYYYMMDD'), ' '), ';', '.'), 8 )||';'||   -- A1 31        SFG PACT 4.5

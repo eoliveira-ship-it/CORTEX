@@ -16,7 +16,7 @@
 -- -------------                                                              --
 -- 23/12/2026 CUNHAVI : SFG PACT 4.5 V3.0 - tables START recouvrement         --
 --                                                                            --
--- GENERE por gen_start_pact45.py -- VERSAO 2026-12-23a                       --
+-- GENERE por gen_start_pact45.py -- VERSAO 2026-12-23b                       --
 -- NAO EDITAR A MAO: correr o gerador outra vez.                              --
 --------------------------------------------------------------------------------
 
@@ -39,8 +39,8 @@ CREATE TABLE HISTC.OPE_STATUT_RECOUV
     DT_ARRETE         DATE,                          -- ACRESCENTADA: sem o mes nao ha "mois precedent"
     ID_OPERATION      VARCHAR2(15),                  -- ACRESCENTADA: sem ela nao ha "chaque operation"
     CD_SYS_INT        VARCHAR2(5),                   -- ACRESCENTADA: a ID_OPERATION so e unica com o sistema de origem
-    CODE_STATUT_REC   VARCHAR2(1),                   -- a unica do SFG que carrega valor
-    LIB_STATUT_REC_FR VARCHAR2(60),                  -- o SFG pede-a, mas repete a RS_STATUT_RECOUVREMENT
+    CODE_STATUT_REC   CHAR(1 BYTE),                  -- a unica do SFG que carrega valor
+    LIB_STATUT_REC_FR VARCHAR2(50 CHAR),             -- o SFG pede-a, mas repete a RS_STATUT_RECOUVREMENT
     CONSTRAINT PK_OPE_STATUT_RECOUV PRIMARY KEY
         (DT_ARRETE, ID_OPERATION, CD_SYS_INT)
 )

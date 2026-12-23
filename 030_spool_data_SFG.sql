@@ -345,6 +345,7 @@ Spool off;
 ---- total avec modif.    : 2689 + 20 + 1 = 2710
 --FIN: projet OMP - sous-tache SIRL-279 :: ajout du champ P1 2.99
 SET linesize 2710
+SET linesize 2724 -- SFG PACT 4.5 (2710 + 7 colonnes)
 spool $SORTIE/030_FLUX_2M_ENG_ENCOURS_CORPORATE.txt
 select
 to_char(DT_ARRETE, 'YYYYMMDD')||'~'||
@@ -694,6 +695,13 @@ IND_PROD_ECH||'~'||
 ||'~'||TX_DSCR
 ||'~'||TX_DSCR_PREC
 ||'~'||CD_METH_IFRS9_PD_ORIG --projet OMP - sous-tache SIRL-279 :: ajout du champ P1 2.99
+||'~'||IND_DIFF_AMORT -- SFG PACT 4.5
+||'~'||IND_DERIV_COUV -- SFG PACT 4.5
+||'~'||IND_PRES_RECOUV -- SFG PACT 4.5
+||'~'||CD_TYP_RECOUV -- SFG PACT 4.5
+||'~'||CD_STAT_RECOUV -- SFG PACT 4.5
+||'~'||IND_MULTI_FIN -- SFG PACT 4.5
+||'~'||IND_EXP_FINC -- SFG PACT 4.5
 from ENG_CORP_P1;
 spool off;
 
@@ -709,6 +717,7 @@ spool off;
 ---- total avec modif.    : 1892 + 20 + 1 = 1913
 --FIN: projet OMP - sous-tache SIRL-279 :: ajout du champ P2 6.99
 SET linesize 1913
+SET linesize 1925 -- SFG PACT 4.5 (1913 + 6 colonnes)
 spool $SORTIE/030_FLUX_2M_ENG_ENCOURS_CORP_PNU.txt
 select
 to_char(DT_ARRETE,'YYYYMMDD')||'~'||      
@@ -904,6 +913,12 @@ CD_MOTEUR
 ||'~'||TX_DSCR
 ||'~'||TX_DSCR_PREC
 ||'~'||CD_METH_IFRS9_PD_ORIG --projet OMP - sous-tache SIRL-279 :: ajout du champ P2 6.99
+||'~'||IND_DIFF_AMORT -- SFG PACT 4.5
+||'~'||IND_PRES_RECOUV -- SFG PACT 4.5
+||'~'||CD_TYP_RECOUV -- SFG PACT 4.5
+||'~'||CD_STAT_RECOUV -- SFG PACT 4.5
+||'~'||IND_MULTI_FIN -- SFG PACT 4.5
+||'~'||IND_EXP_FINC -- SFG PACT 4.5
 FROM eng_corp_p2;
 Spool off;
 
@@ -1082,6 +1097,7 @@ spool off;
 --SET linesize 434 -- KLx (GHU) - 03/12/2021 _ 434 + SYS_GEST_SRC 20 = 454 _ US265 - Leasing - CRR Corporate - Score 7 'Systeme de gestion source' 	
 --SET linesize 454+1+7+1+7
 SET linesize 470
+SET linesize 483 -- SFG PACT 4.5 (470 + 1 colonnes)
 --Fin EMM
 spool $SORTIE/030_FLUX_2M_SURETE_M1.txt
 select
@@ -1159,6 +1175,7 @@ to_char(DT_REV_MNT, 'YYYYMMDD')
 ||'~'||SYS_GEST_SRC --KLx (GHU) - 03/12/2021 - US265 - Leasing - CRR Corporate - Score 7 'Systeme de gestion source'
 ||'~'||METHOD_BALE_GARANT --KLx (GHU) 
 ||'~'||METHOD_BALE_GARANT_CALC_SIMUL --KLx (GHU)
+||'~'||CD_PROD_LIQ -- SFG PACT 4.5
 from SURETE_M1;
 spool off;
 
@@ -4796,7 +4813,7 @@ spool off;
 --------------------------------------------------------------------------------
 -- SFG PACT 4.5 - historisation FPCR : historisation de la FPCR_CREDIT dans HCRR
 --   12 colonnes, 156 octets au maximum.
---   GENERE por gen_sfg.py -- VERSAO 2026-12-17a
+--   GENERE por gen_sfg.py -- VERSAO 2026-12-23a
 --------------------------------------------------------------------------------
 SET linesize 156
 spool $SORTIE/030_FLUX_2M_FPCR_CREDIT.txt
@@ -4819,7 +4836,7 @@ spool off;
 --------------------------------------------------------------------------------
 -- SFG PACT 4.5 - historisation FPCR : historisation de la RE_PLANPRODUIT_LIQUIDITE dans HCRR
 --   3 colonnes, 32 octets au maximum.
---   GENERE por gen_sfg.py -- VERSAO 2026-12-17a
+--   GENERE por gen_sfg.py -- VERSAO 2026-12-23a
 --------------------------------------------------------------------------------
 SET linesize 32
 spool $SORTIE/030_FLUX_2M_RE_PLANPRODUIT_LIQUIDITE.txt
@@ -4833,7 +4850,7 @@ spool off;
 --------------------------------------------------------------------------------
 -- SFG PACT 4.5 - historisation FPCR : historisation de la RE_SEGMENT_CLI_LIQUIDITE dans HCRR
 --   4 colonnes, 79 octets au maximum.
---   GENERE por gen_sfg.py -- VERSAO 2026-12-17a
+--   GENERE por gen_sfg.py -- VERSAO 2026-12-23a
 --------------------------------------------------------------------------------
 SET linesize 79
 spool $SORTIE/030_FLUX_2M_RE_SEGMENT_CLI_LIQUIDITE.txt
@@ -4847,10 +4864,10 @@ spool off;
 
 --------------------------------------------------------------------------------
 -- SFG PACT 4.5 - historisation FPCR : historisation de la RS_DIFF_AMORTISS dans HCRR
---   4 colonnes, 132 octets au maximum.
---   GENERE por gen_sfg.py -- VERSAO 2026-12-17a
+--   4 colonnes, 112 octets au maximum.
+--   GENERE por gen_sfg.py -- VERSAO 2026-12-23a
 --------------------------------------------------------------------------------
-SET linesize 132
+SET linesize 112
 spool $SORTIE/030_FLUX_2M_RS_DIFF_AMORTISS.txt
   select
           to_char(pack_utilitaire.f_calc_dt_arrete, 'YYYYMMDD')
@@ -4862,10 +4879,10 @@ spool off;
 
 --------------------------------------------------------------------------------
 -- SFG PACT 4.5 - historisation FPCR : historisation de la RS_PRES_RECOUVREMENT dans HCRR
---   4 colonnes, 132 octets au maximum.
---   GENERE por gen_sfg.py -- VERSAO 2026-12-17a
+--   4 colonnes, 112 octets au maximum.
+--   GENERE por gen_sfg.py -- VERSAO 2026-12-23a
 --------------------------------------------------------------------------------
-SET linesize 132
+SET linesize 112
 spool $SORTIE/030_FLUX_2M_RS_PRES_RECOUVREMENT.txt
   select
           to_char(pack_utilitaire.f_calc_dt_arrete, 'YYYYMMDD')
@@ -4877,10 +4894,10 @@ spool off;
 
 --------------------------------------------------------------------------------
 -- SFG PACT 4.5 - historisation FPCR : historisation de la RS_TYPE_RECOUVREMENT dans HCRR
---   4 colonnes, 132 octets au maximum.
---   GENERE por gen_sfg.py -- VERSAO 2026-12-17a
+--   4 colonnes, 112 octets au maximum.
+--   GENERE por gen_sfg.py -- VERSAO 2026-12-23a
 --------------------------------------------------------------------------------
-SET linesize 132
+SET linesize 112
 spool $SORTIE/030_FLUX_2M_RS_TYPE_RECOUVREMENT.txt
   select
           to_char(pack_utilitaire.f_calc_dt_arrete, 'YYYYMMDD')
@@ -4892,10 +4909,10 @@ spool off;
 
 --------------------------------------------------------------------------------
 -- SFG PACT 4.5 - historisation FPCR : historisation de la RS_STATUT_RECOUVREMENT dans HCRR
---   4 colonnes, 132 octets au maximum.
---   GENERE por gen_sfg.py -- VERSAO 2026-12-17a
+--   4 colonnes, 112 octets au maximum.
+--   GENERE por gen_sfg.py -- VERSAO 2026-12-23a
 --------------------------------------------------------------------------------
-SET linesize 132
+SET linesize 112
 spool $SORTIE/030_FLUX_2M_RS_STATUT_RECOUVREMENT.txt
   select
           to_char(pack_utilitaire.f_calc_dt_arrete, 'YYYYMMDD')

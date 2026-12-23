@@ -60,7 +60,7 @@ partir do código técnico da Notice V45.02:
 1. Vocês validam os nomes propostos?
 2. Para o 22.222, o mapping diz `IND_DIFF_AMORT` (P1/P2) e o SFG diz `IND_DIFFAMORT`
    (P3C). Mantemos os dois nomes ou usamos um só?
-3. Para o `M1 500`, o mapping diz «Table M1 DDR». Qual é o nome exato da tabela?
+3. Para o `M1 500`, o mapping diz «Table M1 DDR». Entendemos que é a `SURETE_M1`. Certo?
 4. Para o `P2 607`, o mapping indica a tabela `Eng_Corp_P1`. É `ENG_CORP_P2`, certo?
 
 ### A.3 — MERCA: `A1 523` e `A1 500`
@@ -73,7 +73,7 @@ partir do código técnico da Notice V45.02:
 
 **Pergunta A.3:** para o `A1 523`, podemos escrever `N` direto no fluxo, sem criar
 coluna? Para o `A1 500`, usamos o tipo de risco do arquivo MERCA (`RISKTYPE`) com a
-mesma tabela de correspondência?
+mesma tabela de correspondência? Foi o que fizemos.
 
 ---
 
@@ -291,8 +291,8 @@ noms à partir du code technique de la Notice V45.02 :
 1. Validez-vous les noms proposés ?
 2. Pour le 22.222, le mapping indique `IND_DIFF_AMORT` (P1/P2) et le SFG `IND_DIFFAMORT`
    (P3C). Gardons-nous les deux noms ou un seul ?
-3. Pour le `M1 500`, le mapping indique « Table M1 DDR ». Quel est le nom exact de la
-   table ?
+3. Pour le `M1 500`, le mapping indique « Table M1 DDR ». Nous comprenons qu'il s'agit de
+   `SURETE_M1`. Est-ce correct ?
 4. Pour le `P2 607`, le mapping indique la table `Eng_Corp_P1`. S'agit-il bien de
    `ENG_CORP_P2` ?
 
@@ -307,7 +307,7 @@ noms à partir du code technique de la Notice V45.02 :
 
 **Question A.3 :** pour le `A1 523`, pouvons-nous écrire `N` directement dans le flux,
 sans créer de colonne ? Pour le `A1 500`, utilisons-nous le type de risque du fichier
-MERCA (`RISKTYPE`) avec la même table de correspondance ?
+MERCA (`RISKTYPE`) avec la même table de correspondance ? C'est ce que nous avons fait.
 
 ---
 

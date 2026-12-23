@@ -175,19 +175,36 @@ def main():
     # mapeamento: sem este ponto o comentario do A1 31 saiu errado uma vez.
     import glob
     import openpyxl
-    xls = [f for f in glob.glob('Notice*Adapt*mapping.xlsx')][0]
+    xls = glob.glob('chamados/SFG/Notice*Adapt*mapping V2.xlsx')[0]
     ws = openpyxl.load_workbook(xls, data_only=True)['A1 Alimentation Adapt\u00e9e']
     nota = {}
     for r in ws.iter_rows(min_row=3, values_only=True):
         nota[str(r[4]).strip()] = (str(r[11] or ''), str(r[12] or ''), r[27])
-    for a1, col, _t, larg, mf, _x, _d in G.CAMPOS:
+    for a1, col, _t, larg, mf, letra, _d in G.CAMPOS:
         tab, rg, comp = nota[a1]
         if int(comp) != larg:
             mal('%s: a notice da %s car. e aqui sao %d' % (a1, comp, larg))
-        if mf and (G.TABELA not in tab or not rg.strip().endswith(': ' + mf)):
+        if mf and (G.TABELA not in tab or ': %s\n' % mf not in rg
+                   or 'Colonne %s ' % letra not in rg):
             mal('%s: a notice diz %r / %r, aqui %s' % (a1, tab, rg[-40:], mf))
     if not erros:
-        print('   8 larguras e 6 campos MERCA iguais aos da notice')
+        print('   8 larguras, 6 campos MERCA e 6 colunas iguais aos da notice V2')
+
+    print('8) o A1 500 vai a tabela de referencia, com as colunas que ela tem')
+    ref = io.open('030_create_table_%s.sql' % G.REFERENCIA,
+                  encoding='cp1252').read()
+    linha = [l for l in novo[a:b] if re.search(r'--\sA1 500\s', l)][0]
+    for c in ('CD_TYPE_RISQUE', 'CD_PROD_LIQ'):
+        # o lookbehind: 'C_ENR.X' tambem contem 'R.X'
+        if not re.search(r'(?<!\w)R\.%s\b' % c, linha) or not re.search(r'^\s+%s\s' % c, ref, re.M):
+            mal('A1 500: a %s nao bate com a %s' % (c, G.REFERENCIA))
+    if 'PRIMARY KEY (CD_TYPE_RISQUE)' not in ref:
+        mal('%s sem chave no tipo de risco: a sub-consulta podia dar ORA-01427'
+            % G.REFERENCIA)
+    if linha.count('(') != linha.count(')'):
+        mal('A1 500: parenteses por fechar')
+    if not erros:
+        print('   %s, um valor por tipo de risco' % G.REFERENCIA)
 
     print()
     print('erros: %d' % len(erros))

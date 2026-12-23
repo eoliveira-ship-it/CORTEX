@@ -42,7 +42,13 @@ import sys
 
 NL = '\r\n'
 DATA = '23/12/2026'
-VERSAO = '2026-12-23a'
+VERSAO = '2026-12-23b'
+
+# Os tipos do formulario START (Formulaire START_CORTEX_PACT4.5_BTR_DDR.xls, aba
+# "Desc technique"). O SFG nao os da. A aba so descreve duas das quatro tabelas,
+# STATUT e TYPE; as outras duas seguem o mesmo molde.
+CODIGO = 'CHAR(1 BYTE)'
+LIBELLE = 'VARCHAR2(50 CHAR)'
 
 DDR_OUT = '030_create_table_RS_RECOUVREMENT.sql'
 BTR_OUT = 'BTR_create_table_RS_RECOUVREMENT.sql'
@@ -52,9 +58,9 @@ HISTC_OUT = 'BTR_create_table_HISTC_STATUT_RECOUV.sql'
 START = [
     ('RS_DIFF_AMORTISS', 'RB 0990 Z8IDDIAM',
      "P1/P2 22.222 - Indicateur differe d'amortissement",
-     [('CODE_DIFF_AMORTISS', 'VARCHAR2(1)', None),
-      ('LIB_DIFF_AMORTISS_FR', 'VARCHAR2(60)', None),
-      ('LIB_DIFF_AMORTISS_EN', 'VARCHAR2(60)',
+     [('CODE_DIFF_AMORTISS', CODIGO, None),
+      ('LIB_DIFF_AMORTISS_FR', LIBELLE, None),
+      ('LIB_DIFF_AMORTISS_EN', LIBELLE,
        'SFG: o cabecalho diz LIB_MODE_CALC_INTERETS_FR, doutra tabela')],
      [('N', "ABSENCE D'UN DIFFERE D'AMORTISSEMENT", 'NO DEPRECIATION DEFERRAL'),
       ('Y', "PRESENCE D'UN DIFFERE D'AMORTISSEMENT",
@@ -62,27 +68,27 @@ START = [
 
     ('RS_PRES_RECOUVREMENT', 'RB 0990 KVIDPRRC',
      'P1/P2 600 - Indicateur Presence de recouvrement',
-     [('CODE_PRES_RECOUVREMENT', 'VARCHAR2(1)',
+     [('CODE_PRES_RECOUVREMENT', CODIGO,
        'SFG: o cabecalho diz CIDE_PRES_RECOUVREMENT'),
-      ('LIB_PRES_RECOUVREMENT_FR', 'VARCHAR2(60)',
+      ('LIB_PRES_RECOUVREMENT_FR', LIBELLE,
        'SFG: o cabecalho troca o _EN e o _FR; seguem-se os dados'),
-      ('LIB_PRES_RECOUVREMENT_EN', 'VARCHAR2(60)', None)],
+      ('LIB_PRES_RECOUVREMENT_EN', LIBELLE, None)],
      [('Y', 'PRESENCE D UN RECOUVREMENT', 'PRESENCE OF A RECOVERY'),
       ('N', 'ABSENCE DE RECOUVREMENT', 'LACK OF A RECOVERY')]),
 
     ('RS_TYPE_RECOUVREMENT', 'RB 0990 KVTYRECO',
      "P1/P2 601 - Type de recouvrement a l'amiable ou contentieux",
-     [('CODE_TYPE_REC', 'VARCHAR2(1)', None),
-      ('LIB_TYPE_REC_FR', 'VARCHAR2(60)', None),
-      ('LIB_TYPE_REC_EN', 'VARCHAR2(60)', None)],
+     [('CODE_TYPE_REC', CODIGO, None),
+      ('LIB_TYPE_REC_FR', LIBELLE, None),
+      ('LIB_TYPE_REC_EN', LIBELLE, None)],
      [('1', 'RECOUVREMENT A L AMIABLE', 'AMICABLE RECOVERY'),
       ('2', 'CONTENTIEUX', 'LITIGATION')]),
 
     ('RS_STATUT_RECOUVREMENT', 'RB 0990 KVSTAREC',
      'P1 602 - Statut de recouvrement',
-     [('CODE_STATUT_REC', 'VARCHAR2(1)', None),
-      ('LIB_STATUT_REC_FR', 'VARCHAR2(60)', None),
-      ('LIB_STATUT_REC_EN', 'VARCHAR2(60)', None)],
+     [('CODE_STATUT_REC', CODIGO, None),
+      ('LIB_STATUT_REC_FR', LIBELLE, None),
+      ('LIB_STATUT_REC_EN', LIBELLE, None)],
      [('1', 'EN COURS', 'IN PROGRESS'),
       ('2', 'CLOTURE', 'FENCE'),
       ('3', 'EN SUSPENS', 'OUTSTANDING')]),
@@ -100,8 +106,8 @@ HISTC_COLS = [
     ('ID_OPERATION', 'VARCHAR2(15)', 'ACRESCENTADA: sem ela nao ha "chaque operation"'),
     ('CD_SYS_INT', 'VARCHAR2(5)',
      'ACRESCENTADA: a ID_OPERATION so e unica com o sistema de origem'),
-    ('CODE_STATUT_REC', 'VARCHAR2(1)', 'a unica do SFG que carrega valor'),
-    ('LIB_STATUT_REC_FR', 'VARCHAR2(60)',
+    ('CODE_STATUT_REC', CODIGO, 'a unica do SFG que carrega valor'),
+    ('LIB_STATUT_REC_FR', LIBELLE,
      'o SFG pede-a, mas repete a RS_STATUT_RECOUVREMENT'),
 ]
 

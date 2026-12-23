@@ -16,7 +16,7 @@
 -- -------------                                                              --
 -- 23/12/2026 CUNHAVI : SFG PACT 4.5 V3.0 - tables START recouvrement         --
 --                                                                            --
--- GENERE por gen_start_pact45.py -- VERSAO 2026-12-23a                       --
+-- GENERE por gen_start_pact45.py -- VERSAO 2026-12-23b                       --
 -- NAO EDITAR A MAO: correr o gerador outra vez.                              --
 --------------------------------------------------------------------------------
 
@@ -29,9 +29,9 @@
 --------------------------------------------------------------------------------
 CREATE TABLE RS_DIFF_AMORTISS
 (
-    CODE_DIFF_AMORTISS   VARCHAR2(1),
-    LIB_DIFF_AMORTISS_FR VARCHAR2(60),
-    LIB_DIFF_AMORTISS_EN VARCHAR2(60),               -- SFG: o cabecalho diz LIB_MODE_CALC_INTERETS_FR, doutra tabela
+    CODE_DIFF_AMORTISS   CHAR(1 BYTE),
+    LIB_DIFF_AMORTISS_FR VARCHAR2(50 CHAR),
+    LIB_DIFF_AMORTISS_EN VARCHAR2(50 CHAR),          -- SFG: o cabecalho diz LIB_MODE_CALC_INTERETS_FR, doutra tabela
     CONSTRAINT PK_RS_DIFF_AMORTISS PRIMARY KEY (CODE_DIFF_AMORTISS)
 )
 -- A CONFIRMAR: o tablespace do esquema no BTR.
@@ -60,9 +60,9 @@ COMMIT;
 --------------------------------------------------------------------------------
 CREATE TABLE RS_PRES_RECOUVREMENT
 (
-    CODE_PRES_RECOUVREMENT   VARCHAR2(1),            -- SFG: o cabecalho diz CIDE_PRES_RECOUVREMENT
-    LIB_PRES_RECOUVREMENT_FR VARCHAR2(60),           -- SFG: o cabecalho troca o _EN e o _FR; seguem-se os dados
-    LIB_PRES_RECOUVREMENT_EN VARCHAR2(60),
+    CODE_PRES_RECOUVREMENT   CHAR(1 BYTE),           -- SFG: o cabecalho diz CIDE_PRES_RECOUVREMENT
+    LIB_PRES_RECOUVREMENT_FR VARCHAR2(50 CHAR),      -- SFG: o cabecalho troca o _EN e o _FR; seguem-se os dados
+    LIB_PRES_RECOUVREMENT_EN VARCHAR2(50 CHAR),
     CONSTRAINT PK_RS_PRES_RECOUVREMENT PRIMARY KEY (CODE_PRES_RECOUVREMENT)
 )
 -- A CONFIRMAR: o tablespace do esquema no BTR.
@@ -91,9 +91,9 @@ COMMIT;
 --------------------------------------------------------------------------------
 CREATE TABLE RS_TYPE_RECOUVREMENT
 (
-    CODE_TYPE_REC   VARCHAR2(1),
-    LIB_TYPE_REC_FR VARCHAR2(60),
-    LIB_TYPE_REC_EN VARCHAR2(60),
+    CODE_TYPE_REC   CHAR(1 BYTE),
+    LIB_TYPE_REC_FR VARCHAR2(50 CHAR),
+    LIB_TYPE_REC_EN VARCHAR2(50 CHAR),
     CONSTRAINT PK_RS_TYPE_RECOUVREMENT PRIMARY KEY (CODE_TYPE_REC)
 )
 -- A CONFIRMAR: o tablespace do esquema no BTR.
@@ -122,9 +122,9 @@ COMMIT;
 --------------------------------------------------------------------------------
 CREATE TABLE RS_STATUT_RECOUVREMENT
 (
-    CODE_STATUT_REC   VARCHAR2(1),
-    LIB_STATUT_REC_FR VARCHAR2(60),
-    LIB_STATUT_REC_EN VARCHAR2(60),
+    CODE_STATUT_REC   CHAR(1 BYTE),
+    LIB_STATUT_REC_FR VARCHAR2(50 CHAR),
+    LIB_STATUT_REC_EN VARCHAR2(50 CHAR),
     CONSTRAINT PK_RS_STATUT_RECOUVREMENT PRIMARY KEY (CODE_STATUT_REC)
 )
 -- A CONFIRMAR: o tablespace do esquema no BTR.
