@@ -16,11 +16,12 @@
 -- -------------                                                              --
 -- 23/12/2026 CUNHAVI : SFG PACT 4.5 - ajout colonnes P1, P2 et M1            --
 --                                                                            --
--- GENERE por gen_p1p2_pact45.py -- VERSAO 2026-12-23a                        --
+-- GENERE por gen_p1p2_pact45.py -- VERSAO 2026-12-23b                        --
 -- NAO EDITAR A MAO: correr o gerador outra vez.                              --
 --------------------------------------------------------------------------------
 -- NOME A CONFIRMAR = proposta nossa, a espera da MOA (pergunta A.1).
--- As colunas ficam a NULL ate o pack_alim_tab_envoi_crrv4 as alimentar.
+-- Correr ANTES do pack_alim_tab_envoi_crrv4.sql, que alimenta 24.22.1, 607,
+-- 620 e M1 500. As de 22.222, 600, 601 e 602 ficam a NULL por agora.
 --------------------------------------------------------------------------------
 
 -- CRR.ENG_CORP_P1

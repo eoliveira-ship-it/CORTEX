@@ -24,6 +24,13 @@ contra o que o 1472 entregou, não contra produção.
 > Se o 1472 for adiado, troca-se `BASE_SPOOL`/`BASE_PACK` no
 > [`gen_sfg.py`](../../gen_sfg.py) pelos de produção e corre-se outra vez.
 
+### E inclui o SIRL-1224 e o SIRL-1222
+
+O `pack_alim_tab_envoi_crrv4.sql` sai do **1224** e o
+`030_spool_Extract_CRRCORP_vPACT.sql` do **1222**, pela mesma razão. A tabela
+`ENG_CORP_P1_BIS` do 1224 **tem de já existir**: sem ela o package não compila, e
+é o mesmo package que alimenta os fluxos de hoje.
+
 ---
 
 ## Os ficheiros
@@ -41,6 +48,8 @@ contra o que o 1472 entregou, não contra produção.
 | `030_alter_table_MERCA.sql` | 8 colunas na `A1_DEGRADE_GMBH`, a tabela de integração do MERCA |
 | `030_spool_data.sql` | o do 1472 **mais** 7 blocos de extração, e as colunas novas no fim dos blocos do `BTR_TIERS`, `ENG_CORP_P1`, `ENG_CORP_P2` e `SURETE_M1` |
 | `030_spool_Extract_CRRADAP_vPACT.sql` | o do 1222 **mais** os 8 campos do MERCA, que já lá estavam vazios e passam a ler da tabela |
+| `pack_alim_tab_envoi_crrv4.sql` | o do 1224 **mais** a alimentação do `24.22.1`, `607`, `620` e `M1 500` |
+| `030_spool_Extract_CRRCORP_vPACT.sql` | o do 1222; o `P2 607`, o `P2 620` e o `M1 500` passam a ler a coluna, com a mesma largura |
 
 ### No BTR
 
@@ -87,25 +96,29 @@ No DDR
 7.  030_alter_table_MERCA.sql              8 colunas na A1_DEGRADE_GMBH
 8.  030_spool_data.sql                     substitui o de producao
 9.  030_spool_Extract_CRRADAP_vPACT.sql    substitui o _vPACT do 1222
+10. pack_alim_tab_envoi_crrv4.sql          substitui o package do 1224 (F5, nao F9)
+11. 030_spool_Extract_CRRCORP_vPACT.sql    substitui o _vPACT do 1222
 
 No BTR                                     ler o A CONFIRMAR antes de correr
-10. BTR_create_table_RS_RECOUVREMENT.sql   as mesmas 4, na outra base
-11. BTR_create_table_HISTC_STATUT_RECOUV.sql
+12. BTR_create_table_RS_RECOUVREMENT.sql   as mesmas 4, na outra base
+13. BTR_create_table_HISTC_STATUT_RECOUV.sql
 
 No HCRR
-12. 030_create_table_SFG_HCRR.sql          cria as 7 de recepcao
-13. 745_create_table_HIS_SFG.sql           cria as 14 de historico
-14. 745_alter_table_PACT45.sql             as colunas novas nas que ja existem
-15. 745_alter_table_PACT45_P1P2.sql        as 14 do P1, P2 e M1
-16. 745_create_pack_histo_crr.sql          substitui o package (F5, nao F9)
+14. 030_create_table_SFG_HCRR.sql          cria as 7 de recepcao
+15. 745_create_table_HIS_SFG.sql           cria as 14 de historico
+16. 745_alter_table_PACT45.sql             as colunas novas nas que ja existem
+17. 745_alter_table_PACT45_P1P2.sql        as 14 do P1, P2 e M1
+18. 745_create_pack_histo_crr.sql          substitui o package (F5, nao F9)
 ```
 
-Os 1 a 7 não têm dependências entre si, e o BTR (10 e 11) é independente do resto.
+Os 1 a 7 não têm dependências entre si, e o BTR (12 e 13) é independente do resto.
 O que **tem** ordem:
 
 - o 1 a 6 antes do 8: o spool lê as tabelas e as colunas que eles criam;
 - o 2 e o 7 antes do 9: o `A1 500` vai buscar o valor à `RE_PLANPRODUIT_LIQUIDITE`;
-- o 12 a 15 antes do 16: o package refere tudo o que eles criam.
+- o 2 e o 5 antes do 10, e o 5 antes do 11: o package refere a
+  `RE_PLANPRODUIT_LIQUIDITE` e as colunas do P1, P2 e M1;
+- o 14 a 17 antes do 18: o package refere tudo o que eles criam.
 
 ---
 
@@ -120,12 +133,14 @@ O que **tem** ordem:
 python gen_start_pact45.py   # tabelas START e HISTC
 python gen_p1p2_pact45.py    # colunas do P1, P2 e M1
 python gen_merca_pact45.py   # MERCA e o spool do ADAPTE
+python gen_alim_pact45.py    # alimentacao do P1, P2 e M1
 python gen_sfg.py            # spool, tabelas e package do HCRR: sempre no fim
 
 # cada um tem o seu validador, e todos tem de dar  erros: 0
 python valida_start_pact45.py
 python valida_p1p2_pact45.py
 python valida_merca_pact45.py
+python valida_alim_pact45.py
 python valida_sfg.py
 
 python montar_entrega.py     # copia para esta pasta
@@ -173,7 +188,7 @@ Medido no `pack_histo_crr.sql` de produção: das **76** procedures que enchem o
 | os **`.ctl`** do SQL\*Loader | o `745_CHARGEMENT_HISTO_9M_7ANS.sh` mostra que cada tabela tem um `$CTL/745_<TABELA>.ctl`, mas **não há nenhum `.ctl` no repositório** — nem para as 180 que já se carregam. Sem um exemplo real é adivinhar. **Pedir um à DSID.** |
 | os **`.ctl` das tabelas alargadas** | as colunas novas vão no **fim** da linha de propósito. Enquanto o `.ctl` do `BTR_TIERS`, do P1, do P2 e do M1 não as listar, a coluna fica vazia no HCRR sem erro nenhum |
 | os blocos de spool da **`SURETE_M3`**, **`CREDIT_P3`** e **`TIE_TIERS_C2`** | o package historiza-as a partir de `CRR.SURETE_M3`, `CRR.CREDIT_P3` e `CRR.TIE_TIERS_C2`, logo alguém escreve esses fluxos — mas não é nenhum dos spools que temos. **Falta o ficheiro.** |
-| a **alimentação** das 14 colunas do P1, P2 e M1 | as colunas existem e historizam-se, mas ficam a `NULL`. Falta o `pack_alim_tab_envoi_crrv4` enchê-las e o spool do Corporate lê-las. O `24.22.1`, o `607` e o `620` são `N` fixo e o `M1 500` sai do tipo de risco: podem fazer-se já. O `600`, o `601` e o `602` precisam do `CD_STATUT_OPE_SYS_INT` do BTR, que não aparece em nenhum script do DDR; o `22.222` espera a B.2 e o `602` também a B.5 |
+| a **alimentação** do `22.222`, `600`, `601` e `602` | as colunas existem e historizam-se, mas ficam a `NULL`. O `600`, o `601` e o `602` precisam do `CD_STATUT_OPE_SYS_INT` do BTR, que não aparece em nenhum script do DDR; o `22.222` espera a B.2 e o `602` também a B.5 |
 | a historização do **MERCA** | o SFG manda historizar todos os dados novos, mas o package não tem `HIS_A1_DEGRADE_GMBH`: a tabela nunca foi historizada. Pergunta C.2 à MOA |
 | as colunas do **E01** | continuam prometidas para outra versão |
 | a **versão do fluxo a `"45"`** | por fazer. É o `44` da linha `echo "00;…;CRRA;44;…"` (e `CRRC;44;`) nos shells `030_CREATION_SPOOL_CRRADAP_vPACT.sh` e `030_CREATION_SPOOL_CRRCORP_vPACT.sh` |
@@ -271,6 +286,33 @@ Dois pontos em que o SFG e a notice do Adapté com mapeamento (V2) não concorda
   `MATURITYDATE`, coluna BB. Seguiu-se a notice.
 - **`A1 523`**: os dois mandam pôr `N`, mas só o SFG pede a coluna. Fica criada até a
   MOA responder.
+
+## A alimentação do P1, P2 e M1
+
+| campo | valor | onde |
+|---|---|---|
+| `P1 24.22.1`, `P1 607`, `P1 620` | `N` | os 2 `INSERT` da `ENG_CORP_P1` e os 8 da `ENG_CORP_P1_BIS` |
+| `P2 607`, `P2 620` | `N` | o `INSERT` da `ENG_CORP_P2` |
+| `M1 500` | o tipo de risco traduzido pela `RE_PLANPRODUIT_LIQUIDITE` | um `MERGE` no fim da `p_alim_surete_M1` |
+
+- **`M1 500`**: o tipo de risco procura-se pelo `ID_ENGAGEMENT`, primeiro na
+  `ENG_CORP_P1`, depois na `ENG_CORP_P2`, depois na `CREDIT_P3`. Por isso a
+  `p_alim_surete_M1` tem de correr **depois** da `p_alim_eng_encours_corporate`. O
+  shell que as chama não está no repositório: **confirmar a ordem**. Se for a
+  contrária, o tipo de risco vem do mês anterior, sem erro.
+- Os tipos sem valor no SFG (`SIG201`, `TRE100`, `TRE401`, `TRE504`) deixam o
+  `M1 500` **em branco**, e a notice marca-o obrigatório.
+- **Linhas `FLAG_HN = 'O'`**: quem as insere é o script hors NAT02, que não está no
+  repositório. No ficheiro saem com `N` (a `_BIS` faz `NVL`), mas na `ENG_CORP_P1`
+  e no histórico a coluna fica a `NULL`.
+
+Só o fluxo novo muda; o ficheiro oficial de hoje sai igual. Depois de correr:
+
+```sql
+SELECT CD_PROD_LIQ, COUNT(*) FROM SURETE_M1 GROUP BY CD_PROD_LIQ;
+SELECT P1_24_22_1, P1_607, P1_620, COUNT(*) FROM ENG_CORP_P1_BIS
+ GROUP BY P1_24_22_1, P1_607, P1_620;   -- uma linha so: N N N
+```
 
 ## A tabela do HISTC: o que o SFG dá não chega
 

@@ -18,10 +18,9 @@ que é o documento para enviar. Aqui fica apenas o efeito de cada resposta.
 
 ## Dos três ficheiros de 23/12, o que falta fazer
 
-O resto (tipos START, `A1 31`, `A1 500`, colunas do P1/P2/M1) já está no código.
+O resto (tipos START, `A1 31`, `A1 500`, colunas do P1/P2/M1, alimentação do `24.22.1`,
+`607`, `620` e `M1 500`) já está no código.
 
-- **Alimentar** as 14 colunas no `pack_alim_tab_envoi_crrv4`. O `24.22.1`, o `607` e o
-  `620` são `N` fixo e o `M1 500` sai do tipo de risco: não dependem de resposta. O `600`,
-  o `601` e o `602` usam o `CD_STATUT_OPE_SYS_INT` do BTR, que não aparece em nenhum
-  script do DDR. O `22.222` espera a B.2, e o `602` também a B.5.
+- **Alimentar** o `22.222`, o `600`, o `601` e o `602`. O `600`, o `601` e o `602` usam o
+  `CD_STATUT_OPE_SYS_INT` do BTR, que não aparece em nenhum script do DDR. O `22.222` espera a B.2, e o `602` também a B.5.
 - As **quatro tabelas START** que só estão no formulário: pergunta H.

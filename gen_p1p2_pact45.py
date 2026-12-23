@@ -27,16 +27,15 @@ e um ADD de uma coluna que ja existe da ORA-01430.
 
 O QUE NAO ESTA AQUI
 -------------------
-A ALIMENTACAO. As colunas ficam a NULL ate o pack_alim_tab_envoi_crrv4 as
-preencher. Os INSERT dele tem todos lista de colunas, logo acrescentar colunas
-nao os parte.
+A ALIMENTACAO. O 24.22.1, o 607, o 620 e o M1 500 enche-os o gen_alim_pact45.py;
+o 22.222, o 600, o 601 e o 602 ficam a NULL, a espera da MOA.
 """
 import io
 import sys
 
 NL = '\r\n'
 DATA = '23/12/2026'
-VERSAO = '2026-12-23a'
+VERSAO = '2026-12-23b'
 DDR_OUT = '030_alter_table_PACT45_P1P2.sql'
 HCRR_OUT = '745_alter_table_PACT45_P1P2.sql'
 
@@ -90,7 +89,8 @@ def cabecalho(nome, objet, apl):
             l('NAO EDITAR A MAO: correr o gerador outra vez.'),
             r,
             '-- NOME A CONFIRMAR = proposta nossa, a espera da MOA (pergunta A.1).',
-            '-- As colunas ficam a NULL ate o pack_alim_tab_envoi_crrv4 as alimentar.',
+            '-- Correr ANTES do pack_alim_tab_envoi_crrv4.sql, que alimenta 24.22.1, 607,',
+            '-- 620 e M1 500. As de 22.222, 600, 601 e 602 ficam a NULL por agora.',
             r, '']
 
 

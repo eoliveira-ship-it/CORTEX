@@ -118,6 +118,11 @@ PLANO = {
         # entregar este com esse nome punha separadores no fluxo em producao.
         ('030_spool_Extract_CRRADAP_SFG.sql',
          '030_spool_Extract_CRRADAP_vPACT.sql'),
+        # o do 1224 com a alimentacao do P1/P2/M1, e o spool do Corporate que a
+        # le. O nome _vPACT vale pela mesma razao do ADAPTE.
+        ('pack_alim_tab_envoi_crrv4_SFG.sql', 'pack_alim_tab_envoi_crrv4.sql'),
+        ('030_spool_Extract_CRRCORP_SFG.sql',
+         '030_spool_Extract_CRRCORP_vPACT.sql'),
         # BTR -- a outra base. Tablespace e GRANT por confirmar la dentro.
         ('BTR_create_table_RS_RECOUVREMENT.sql', None),
         ('BTR_create_table_HISTC_STATUT_RECOUV.sql', None),
@@ -132,6 +137,10 @@ PLANO = {
         ('pack_histo_crr_1472.sql', '745_create_pack_histo_crr_BASE_1472.sql'),
         ('030_spool_Extract_CRRADAP_vPACT.sql',
          '030_spool_Extract_CRRADAP_vPACT_BASE_1222.sql'),
+        ('pack_alim_tab_envoi_crrv4_1224.sql',
+         'pack_alim_tab_envoi_crrv4_BASE_1224.sql'),
+        ('030_spool_Extract_CRRCORP_1222.sql',
+         '030_spool_Extract_CRRCORP_vPACT_BASE_1222.sql'),
     ],
     'SIRL-1222': [
         ('030_spool_Extract_CRRCORP_1222.sql', '030_spool_Extract_CRRCORP_vPACT.sql'),
