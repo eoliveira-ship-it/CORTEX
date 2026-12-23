@@ -9,6 +9,20 @@
 
 Referência: `SFG CORTEX PACT 4.5-SFG V3.0.docx`, salvo em 21/12/2026.
 
+Levamos em conta também os três arquivos recebidos em 23/12: o mapping do Corporate
+(`V45.01 - mapping_V3`), o do Adapté (`V45-mapping V2`) e o formulário START
+(`Formulaire START_CORTEX_PACT4.5_BTR_DDR.xls`).
+
+**Já respondido por esses arquivos** (a numeração das outras perguntas não mudou):
+
+| pergunta | resposta |
+|---|---|
+| A.2 mapping do Corporate | recebido |
+| B.3 data de vencimento do MERCA (`A1 31`) | `MATURITYDATE`, coluna BB |
+| B.4 MtM (`P1 3.52`) | vazio para `VAR104`, sem mudança para `EQU101` |
+
+---
+
 ## 0. Qual é a versão válida?
 
 | arquivo | salvo em (hora de Paris) |
@@ -26,44 +40,40 @@ tabela «Suivi des versions» termina em V1.0 de 13.12.2026.
 
 ## A. O que bloqueia o desenvolvimento
 
-### A.1 — Os 14 campos novos do P1/P2: nome e tabela
+### A.1 — Os 14 campos novos do P1/P2: nomes
 
-Na seção «Enrichissement du flux CRRV4», a tabela «Création de champs» está com o
-`COLUMN_NAME` vazio nas 14 linhas e não diz em quais tabelas do DDR criar os
-campos. Propomos estes nomes, a partir do código técnico da Notice V45.02:
+O mapping confirma as tabelas `ENG_CORP_P1` e `ENG_CORP_P2` e dá dois nomes:
+`IND_DIFF_AMORT` (22.222) e `CD_PROD_LIQ` (M1 500). Para os outros, propomos nomes a
+partir do código técnico da Notice V45.02:
 
-| campo | dado | código na Notice | nome proposto |
-|---|---|---|---|
-| `P1 22.222` / `P2 22.222` | Indicateur différé d'amortissement | `indDiffAmort` | `IND_DIFFAMORT` (igual ao P3C) |
-| `P1 24.22.1` | Indicateur dérivé en couverture | `indDerivCouv` | `IND_DERIV_COUV` |
-| `P1 600` / `P2 600` | Indicateur Présence de recouvrement | `indPresRecouv` | `IND_PRES_RECOUV` |
-| `P1 601` / `P2 601` | Type de recouvrement | `cdTypRecouvAmiaCont` | `CD_TYP_RECOUV` |
-| `P1 602` / `P2 602` | Statut de recouvrement | `cdStatRecouv` | `CD_STAT_RECOUV` |
-| `P1 607` / `P2 607` | Indicateur de multi financement | `indMultiFin` | `IND_MULTI_FIN` |
-| `P1 620` / `P2 620` | Indicateur Exposition financée en devise locale | `indExpFinc` | `IND_EXP_FINC` |
-| `M1 500` | Plan Produit Liquidité | `cdPlanProdLiq` | `CD_PROD_LIQ` (igual ao FPCR 500) |
+| campo | dado | nome proposto |
+|---|---|---|
+| `P1 24.22.1` | Indicateur dérivé en couverture | `IND_DERIV_COUV` |
+| `P1 600` / `P2 600` | Indicateur Présence de recouvrement | `IND_PRES_RECOUV` |
+| `P1 601` / `P2 601` | Type de recouvrement | `CD_TYP_RECOUV` |
+| `P1 602` / `P2 602` | Statut de recouvrement | `CD_STAT_RECOUV` |
+| `P1 607` / `P2 607` | Indicateur de multi financement | `IND_MULTI_FIN` |
+| `P1 620` / `P2 620` | Indicateur Exposition financée en devise locale | `IND_EXP_FINC` |
 
-O documento lista `P1 602` duas vezes; consideramos que a segunda é `P2 602`.
+**Pergunta A.1:**
 
-**Pergunta A.1:** vocês validam os nomes? As tabelas são `ENG_CORP_P1` e
-`ENG_CORP_P2`? E qual é a tabela do `M1 500`?
-
-### A.2 — O arquivo de mapeamento do Corporate
-
-O SFG remete para `Notice PACTV4.5_Grande Clientèle_Corporate_V45.01 –
-mapping.xlsx`. Temos a Notice do Corporate, mas sem as colunas de mapeamento.
-
-**Pergunta A.2:** podem nos enviar esse arquivo?
+1. Vocês validam os nomes propostos?
+2. Para o 22.222, o mapping diz `IND_DIFF_AMORT` (P1/P2) e o SFG diz `IND_DIFFAMORT`
+   (P3C). Mantemos os dois nomes ou usamos um só?
+3. Para o `M1 500`, o mapping diz «Table M1 DDR». Qual é o nome exato da tabela?
+4. Para o `P2 607`, o mapping indica a tabela `Eng_Corp_P1`. É `ENG_CORP_P2`, certo?
 
 ### A.3 — MERCA: `A1 523` e `A1 500`
 
-- **`A1 523` (Indicateur tiers connu).** O SFG lista o campo entre os que devem ser
-  criados e manda preencher com `N`. A Notice do Adapté com mapeamento diz «Ne pas
-  alimenter / Il n'y aura pas de colonne créé pour ce champ».
-- **`A1 500` (Plan Produit Liquidité).** Está sem nome e sem regra.
+- **`A1 523` (Indicateur tiers connu).** O mapping V2 diz «Mettre "N"», com «Inclus
+  CALF» = NON, e não dá nome de coluna. O SFG lista o campo entre os que devem ser
+  criados.
+- **`A1 500` (Plan Produit Liquidité).** O mapping V2 dá a regra (pelo tipo de risco),
+  mas cita só `ENG_CORP_P1`, `ENG_CORP_P2` e `CREDIT_P3`, e não os dados MERCA.
 
-**Pergunta A.3:** para o `A1 523`, vale o SFG ou a Notice? Se for `N` sempre, é
-preciso mesmo criar uma coluna? Para o `A1 500`, podemos usar `CD_PROD_LIQ`?
+**Pergunta A.3:** para o `A1 523`, podemos escrever `N` direto no fluxo, sem criar
+coluna? Para o `A1 500`, usamos o tipo de risco do arquivo MERCA (`RISKTYPE`) com a
+mesma tabela de correspondência?
 
 ---
 
@@ -74,58 +84,43 @@ preciso mesmo criar uma coluna? Para o `A1 500`, podemos usar `CD_PROD_LIQ`?
 O SFG dá `ALPHA(7)` para `IND_DIFFAMORT`, `PLAN_ROLLOUT` e `IND_ELIGIBILITE`, mas os
 valores previstos têm 1 caractere (`Y`, `N`, `1`). Para o P1/P2, o SFG dá
 `ALPHA (1)` ao indicador `22.222`, e a Notice do Corporate dá 1 ao `22.222` e ao
-`617` (Plan de roll-out).
+`617` (Plan de roll-out). O formulário START define `CODE_PLAN_ROLL_OUT` como
+`CHAR(1 BYTE)`.
 
 **Pergunta B.1:** o comprimento certo dos três é 1? Hoje estão com 7, como no SFG.
 
 ### B.2 — `DT_FIN_MRTR` e `STATUT_MRTR`: em qual tabela do BTR?
 
-A seção CRRV4 diz `OPE_MORATOIRE`. A seção P3C diz `OPE_OPERATION`.
+| campo | documento | tabela indicada |
+|---|---|---|
+| `22.222` do P1 e do P2 | mapping V3 e SFG | `OPE_MORATOIRE` |
+| `P1 22.22` | mapping V3 e SFG | `OPE_MORATOIRE` |
+| `P2 22.22` | SFG | `OPE_MORATOIRE` |
+| `P2 22.22` | mapping V3 | `OPE_OPERATION` |
+| `P3C 22.22` e `P3C 22.222` | SFG | `OPE_OPERATION` |
 
-**Pergunta B.2:** qual é a tabela certa?
+Além disso, para o `P2 22.22` (uma data), o mapping pede o valor `N` para o EKIP. Para o
+`P1 22.22`, pede vazio.
 
-### B.3 — MERCA: data de vencimento (`A1 31`)
-
-O SFG dá `CONTRACTVALUEDATE`, coluna BC, tanto para o `A1 30` como para o `A1 31`. A
-Notice do Adapté com mapeamento dá `MATURITYDATE` para o `A1 31`. Adotamos
-`MATURITYDATE`.
-
-**Pergunta B.3:** vocês confirmam? Em qual coluna do arquivo MERCA ele está?
-
-### B.4 — MtM (`P1 3.52`)
-
-O texto diz que o MtM é alimentado se `CD_TYPE_RISQUE` = `VAR104` e `EQU101`, e logo
-depois que deve ficar vazio para `VAR104`.
-
-**Pergunta B.4:** entendemos que a primeira frase descreve a situação atual e que,
-depois da mudança, só `EQU101` continua alimentado. É isso?
+**Pergunta B.2:** é `OPE_MORATOIRE` em todos os casos? E o `P2 22.22` fica vazio para o
+EKIP, como no P1?
 
 ### B.5 — Statut de recouvrement (`602`)
 
-1. **EKIP:** `A890` está na lista do estado `1` e também na do estado `2`. Qual campo
-   distingue «en cours» de «impayé terminé»?
-2. **KSP:** lida na ordem em que está escrita, a regra dá `2` (CLOTURE) sempre que o
-   mês anterior era `1`, mesmo que o atraso continue (`IMP1` a `IMP4`).
-   Entendemos assim:
+O mapping esclarece a regra do KSP. Restam dois pontos:
 
-   | mês atual | mês anterior | resultado |
-   |---|---|---|
-   | `IMP0` | vazio | vazio |
-   | `IMP0` | `1` ou `2` | `2` |
-   | `IMP1` a `IMP4` | vazio ou `1` | `1` |
-   | `IMP1` a `IMP4` | `2` | `2` (o estado CLOTURE é mantido) |
+1. **EKIP:** `A890` continua na lista do estado `1` («en cours») e também na do estado
+   `2` («impayé terminé»).
+2. O estado `3` (EN SUSPENS) existe na tabela START, mas nenhuma regra o usa.
 
-3. O estado `3` (EN SUSPENS) existe na tabela START, mas nenhuma regra o usa.
-
-**Pergunta B.5:** qual é o critério do ponto 1? O quadro do ponto 2 está certo,
-inclusive na última linha, quando há um novo atraso depois do encerramento? O
+**Pergunta B.5:** `A890` é `1` ou `2`? Se depende da operação, qual campo decide? O
 estado `3` deve ser usado?
 
 ### B.6 — Garantias M3 (`M3 1.19` e `M3 1.93`)
 
 A regra «Mettre Y par défaut» está sob o título «Identifiant technique d'échange du
 dépositaire». Entendemos que ela se refere ao indicador de presença no TIGRE
-(`M3 1.93`). Para o `M3 1.19` (IDTCA), o documento diz «à définir».
+(`M3 1.93`). Para o `M3 1.19` (IDTCA), o SFG diz «à définir». O mapping do Corporate não inclui o M3.
 
 **Pergunta B.6:** está certo para o `M3 1.93`? Qual é a regra do `M3 1.19`?
 
@@ -153,8 +148,8 @@ historização, a tabela dos dados MERCA (`A1_DEGRADE_GMBH`) não é historizada
 
 ## D. Tabelas START do recouvrement — para validar
 
-Em duas das quatro tabelas, os cabeçalhos não correspondem aos dados. Seguimos os
-dados e não mudamos nenhum valor.
+Em duas das quatro tabelas, os cabeçalhos não correspondem aos dados. O formulário START
+tem os mesmos cabeçalhos. Seguimos os dados e não mudamos nenhum valor.
 
 | tabela | cabeçalho no documento | o que criamos |
 |---|---|---|
@@ -176,20 +171,24 @@ Na `RS_STATUT_RECOUVREMENT`, `CLOTURE` está traduzido como `FENCE`; o esperado 
 | dado | situação no documento |
 |---|---|
 | E01 — mudanças nos dados existentes | «fournies dans une 2éme version» |
-| `M1 500` / `A1 500` Plan Produit Liquidité | «Pas prêt» / «RG en cours de revue par le métier» |
+| `M1 500` / `A1 500` Plan Produit Liquidité | a regra chegou, mas o mapping a chama de «provisoire» |
 | `P3C 634` Indicateur Eligibilité CRR3-Art123-4 | «Pas prêt. RG à modifier» |
-| `RE_PLANPRODUIT_LIQUIDITE` | sem valor para `SIG201`, `TRE100`, `TRE401`, `TRE504` |
+| `RE_PLANPRODUIT_LIQUIDITE` | «à completer par le metier»: sem valor para `SIG201`, `TRE100`, `TRE401`, `TRE504` |
 | Mapeamentos FPCR 500 e 512 | «Confirmer la valeur par défaut» |
 | FPCR: uma tabela ou duas (corp e retail) | pergunta em aberto; criamos **uma só**, com o campo `OBJ_MAITRE` (P1, P2 ou P3C) |
 
-**Pergunta E:** há datas previstas? E vocês validam uma única tabela FPCR?
+O formulário START prevê a entrada em produção em 01/05/2027, mas pede os testes para
+15/01/**2026**.
+
+**Pergunta E:** quando chegam esses dados? A data dos testes é 15/01/2027? E vocês
+validam uma única tabela FPCR?
 
 ---
 
 ## F. Arquivo modelo da MERCA
 
 O SFG diz «Ci-joint un fichier template de MERCA», mas no `.docx` que recebemos só há
-imagens.
+imagens. As colunas já são conhecidas (AY a BD); o arquivo serve para testar a carga.
 
 **Pergunta F:** podem nos enviar o arquivo?
 
@@ -204,11 +203,55 @@ imagens.
 | CRR ADAPTE, criação dos campos | «Création des deux champs suivants» | são oito campos |
 
 ---
+
+## H. Formulário START: quais tabelas criar?
+
+O formulário não traz a mesma lista do SFG:
+
+| tabela | SFG | formulário START |
+|---|---|---|
+| `RS_STATUT_RECOUVREMENT`, `RS_TYPE_RECOUVREMENT` | sim | sim |
+| `RS_PRES_RECOUVREMENT`, `RS_DIFF_AMORTISS` | sim | conteúdo sim, mas fora da «Synthèse» e sem descrição técnica |
+| `RS_MODE_CALC_INT` | não | sim, com conteúdo |
+| `RS_EXPO_FIN_DEVISE`, `RS_PLAN_ROLL_OUT` | não | estrutura sim, conteúdo não |
+| `RS_PLANPRODUIT_LIQUIDITE` | não | conteúdo sim (325 linhas), sem descrição técnica |
+
+Na aba `RS_PLANPRODUIT_LIQUIDITE`, há três pontos a corrigir:
+
+- o código da tabela é `0990-RB-KVTYRECO-0`, que é o da `RS_TYPE_RECOUVREMENT`; o certo
+  parece ser `RB 0990 Z8COPRLQ`;
+- as colunas têm os nomes da `RS_TYPE_RECOUVREMENT` (`CODE_TYPE_REC`…);
+- `IGRPSMARTRED` aparece duas vezes, com textos diferentes («REDESCENTE» e «REMONTEE»), o
+  que impede usar o código como chave.
+
+**Pergunta H:**
+
+1. Devemos criar no BTR e no DDR as quatro tabelas que não estão no SFG?
+2. Podem enviar o conteúdo de `RS_EXPO_FIN_DEVISE` e `RS_PLAN_ROLL_OUT`?
+3. Quais são os nomes de coluna da `RS_PLANPRODUIT_LIQUIDITE`, e qual é o código certo da
+   segunda linha `IGRPSMARTRED`?
+
+---
 ---
 
 # Version française
 
 Référence : `SFG CORTEX PACT 4.5-SFG V3.0.docx`, enregistré le 21/12/2026.
+
+Nous avons aussi pris en compte les trois fichiers reçus le 23/12 : le mapping Corporate
+(`V45.01 - mapping_V3`), le mapping Adapté (`V45-mapping V2`) et le formulaire START
+(`Formulaire START_CORTEX_PACT4.5_BTR_DDR.xls`).
+
+**Points déjà résolus par ces fichiers** (la numérotation des autres questions est
+inchangée) :
+
+| question | réponse |
+|---|---|
+| A.2 mapping Corporate | reçu |
+| B.3 date d'échéance MERCA (`A1 31`) | `MATURITYDATE`, colonne BB |
+| B.4 MtM (`P1 3.52`) | à vide pour `VAR104`, sans changement pour `EQU101` |
+
+---
 
 ## 0. Quelle est la version valide ?
 
@@ -228,47 +271,43 @@ Dans les deux fichiers, le tableau « Suivi des versions » s'arrête à la V1.0
 
 ## A. Points bloquants pour le développement
 
-### A.1 — Les 14 nouveaux champs P1/P2 : nom et table
+### A.1 — Les 14 nouveaux champs P1/P2 : noms
 
-Dans la section « Enrichissement du flux CRRV4 », le tableau « Création de champs » a
-la colonne `COLUMN_NAME` vide sur les 14 lignes et n'indique pas dans quelles tables
-de DDR créer les champs. Nous proposons les noms suivants, à partir du code technique
-de la Notice V45.02 :
+Le mapping confirme les tables `ENG_CORP_P1` et `ENG_CORP_P2` et donne deux noms :
+`IND_DIFF_AMORT` (22.222) et `CD_PROD_LIQ` (M1 500). Pour les autres, nous proposons des
+noms à partir du code technique de la Notice V45.02 :
 
-| champ | donnée | code dans la Notice | nom proposé |
-|---|---|---|---|
-| `P1 22.222` / `P2 22.222` | Indicateur différé d'amortissement | `indDiffAmort` | `IND_DIFFAMORT` (comme pour le P3C) |
-| `P1 24.22.1` | Indicateur dérivé en couverture | `indDerivCouv` | `IND_DERIV_COUV` |
-| `P1 600` / `P2 600` | Indicateur Présence de recouvrement | `indPresRecouv` | `IND_PRES_RECOUV` |
-| `P1 601` / `P2 601` | Type de recouvrement | `cdTypRecouvAmiaCont` | `CD_TYP_RECOUV` |
-| `P1 602` / `P2 602` | Statut de recouvrement | `cdStatRecouv` | `CD_STAT_RECOUV` |
-| `P1 607` / `P2 607` | Indicateur de multi financement | `indMultiFin` | `IND_MULTI_FIN` |
-| `P1 620` / `P2 620` | Indicateur Exposition financée en devise locale | `indExpFinc` | `IND_EXP_FINC` |
-| `M1 500` | Plan Produit Liquidité | `cdPlanProdLiq` | `CD_PROD_LIQ` (comme pour le FPCR 500) |
+| champ | donnée | nom proposé |
+|---|---|---|
+| `P1 24.22.1` | Indicateur dérivé en couverture | `IND_DERIV_COUV` |
+| `P1 600` / `P2 600` | Indicateur Présence de recouvrement | `IND_PRES_RECOUV` |
+| `P1 601` / `P2 601` | Type de recouvrement | `CD_TYP_RECOUV` |
+| `P1 602` / `P2 602` | Statut de recouvrement | `CD_STAT_RECOUV` |
+| `P1 607` / `P2 607` | Indicateur de multi financement | `IND_MULTI_FIN` |
+| `P1 620` / `P2 620` | Indicateur Exposition financée en devise locale | `IND_EXP_FINC` |
 
-Le document mentionne deux fois `P1 602` ; nous considérons que la seconde ligne
-correspond à `P2 602`.
+**Question A.1 :**
 
-**Question A.1 :** validez-vous ces noms ? Les tables concernées sont-elles bien
-`ENG_CORP_P1` et `ENG_CORP_P2` ? Et quelle est la table pour le `M1 500` ?
-
-### A.2 — Le fichier de mapping Corporate
-
-Le SFG renvoie au fichier `Notice PACTV4.5_Grande Clientèle_Corporate_V45.01 –
-mapping.xlsx`. Nous avons la Notice Corporate, mais sans les colonnes de mapping.
-
-**Question A.2 :** pouvez-vous nous envoyer ce fichier ?
+1. Validez-vous les noms proposés ?
+2. Pour le 22.222, le mapping indique `IND_DIFF_AMORT` (P1/P2) et le SFG `IND_DIFFAMORT`
+   (P3C). Gardons-nous les deux noms ou un seul ?
+3. Pour le `M1 500`, le mapping indique « Table M1 DDR ». Quel est le nom exact de la
+   table ?
+4. Pour le `P2 607`, le mapping indique la table `Eng_Corp_P1`. S'agit-il bien de
+   `ENG_CORP_P2` ?
 
 ### A.3 — MERCA : `A1 523` et `A1 500`
 
-- **`A1 523` (Indicateur tiers connu).** Le SFG le place parmi les champs à créer et
-  demande de mettre `N` par défaut. La Notice Adapté avec mapping indique « Ne pas
-  alimenter / Il n'y aura pas de colonne créé pour ce champ ».
-- **`A1 500` (Plan Produit Liquidité).** Il n'a ni nom de colonne ni règle de gestion.
+- **`A1 523` (Indicateur tiers connu).** Le mapping V2 indique « Mettre "N" », avec
+  « Inclus CALF » = NON, et ne donne pas de nom de colonne. Le SFG place ce champ parmi
+  ceux à créer.
+- **`A1 500` (Plan Produit Liquidité).** Le mapping V2 donne la règle (selon le type de
+  risque), mais ne cite que `ENG_CORP_P1`, `ENG_CORP_P2` et `CREDIT_P3`, pas les données
+  MERCA.
 
-**Question A.3 :** pour le `A1 523`, faut-il suivre le SFG ou la Notice ? Si la valeur
-est toujours `N`, faut-il vraiment créer une colonne ? Pour le `A1 500`, pouvons-nous
-retenir `CD_PROD_LIQ` ?
+**Question A.3 :** pour le `A1 523`, pouvons-nous écrire `N` directement dans le flux,
+sans créer de colonne ? Pour le `A1 500`, utilisons-nous le type de risque du fichier
+MERCA (`RISKTYPE`) avec la même table de correspondance ?
 
 ---
 
@@ -279,61 +318,45 @@ retenir `CD_PROD_LIQ` ?
 Le SFG indique `ALPHA(7)` pour `IND_DIFFAMORT`, `PLAN_ROLLOUT` et `IND_ELIGIBILITE`,
 alors que les valeurs prévues font 1 caractère (`Y`, `N`, `1`). Pour le P1/P2, le SFG
 indique `ALPHA (1)` pour l'indicateur `22.222`, et la Notice Corporate donne une
-longueur de 1 pour le `22.222` et le `617` (Plan de roll-out).
+longueur de 1 pour le `22.222` et le `617` (Plan de roll-out). Le formulaire START définit
+`CODE_PLAN_ROLL_OUT` en `CHAR(1 BYTE)`.
 
 **Question B.1 :** la bonne longueur est-elle 1 pour les trois champs ? Ils sont
 actuellement en 7, comme dans le SFG.
 
 ### B.2 — `DT_FIN_MRTR` et `STATUT_MRTR` : dans quelle table de BTR ?
 
-La section CRRV4 indique `OPE_MORATOIRE`. La section P3C indique `OPE_OPERATION`.
+| champ | document | table indiquée |
+|---|---|---|
+| `22.222` en P1 et en P2 | mapping V3 et SFG | `OPE_MORATOIRE` |
+| `P1 22.22` | mapping V3 et SFG | `OPE_MORATOIRE` |
+| `P2 22.22` | SFG | `OPE_MORATOIRE` |
+| `P2 22.22` | mapping V3 | `OPE_OPERATION` |
+| `P3C 22.22` et `P3C 22.222` | SFG | `OPE_OPERATION` |
 
-**Question B.2 :** quelle est la bonne table ?
+Par ailleurs, pour le `P2 22.22` (une date), le mapping demande la valeur `N` pour EKIP.
+Pour le `P1 22.22`, il demande de laisser à vide.
 
-### B.3 — MERCA : date d'échéance (`A1 31`)
-
-Le SFG donne `CONTRACTVALUEDATE`, colonne BC, à la fois pour le `A1 30` et pour le
-`A1 31`. La Notice Adapté avec mapping donne `MATURITYDATE` pour le `A1 31`. Nous avons
-retenu `MATURITYDATE`.
-
-**Question B.3 :** confirmez-vous ? Dans quelle colonne du fichier MERCA se
-trouve-t-il ?
-
-### B.4 — MtM (`P1 3.52`)
-
-Le texte indique que le MtM est alimenté si `CD_TYPE_RISQUE` = `VAR104` et `EQU101`,
-puis qu'il doit être laissé à vide pour `VAR104`.
-
-**Question B.4 :** nous comprenons que la première phrase décrit l'existant et
-qu'après l'évolution seul `EQU101` reste alimenté. Est-ce bien cela ?
+**Question B.2 :** est-ce `OPE_MORATOIRE` dans tous les cas ? Et le `P2 22.22` reste-t-il
+à vide pour EKIP, comme en P1 ?
 
 ### B.5 — Statut de recouvrement (`602`)
 
-1. **EKIP :** `A890` figure à la fois dans la liste du statut `1` et dans celle du
-   statut `2`. Quel champ permet de distinguer « en cours » de « impayé terminé » ?
-2. **KSP :** lue dans l'ordre où elle est écrite, la règle donne `2` (CLOTURE) dès que
-   le statut du mois précédent était `1`, même si l'impayé est toujours en cours
-   (`IMP1` à `IMP4`). Voici notre compréhension :
+Le mapping clarifie la règle KSP. Il reste deux points :
 
-   | mois en cours | mois précédent | résultat |
-   |---|---|---|
-   | `IMP0` | vide | vide |
-   | `IMP0` | `1` ou `2` | `2` |
-   | `IMP1` à `IMP4` | vide ou `1` | `1` |
-   | `IMP1` à `IMP4` | `2` | `2` (le statut CLOTURE est conservé) |
+1. **EKIP :** `A890` figure toujours à la fois dans la liste du statut `1` (« en cours »)
+   et dans celle du statut `2` (« impayé terminé »).
+2. Le statut `3` (EN SUSPENS) existe dans la table START, mais aucune règle ne l'utilise.
 
-3. Le statut `3` (EN SUSPENS) existe dans la table START, mais aucune règle ne
-   l'utilise.
-
-**Question B.5 :** quel est le critère pour le point 1 ? Le tableau du point 2 est-il
-correct, y compris la dernière ligne, en cas de nouvel impayé après la clôture ? Le
-statut `3` doit-il être utilisé ?
+**Question B.5 :** `A890` correspond-il au statut `1` ou `2` ? Si cela dépend de
+l'opération, quel champ permet de trancher ? Le statut `3` doit-il être utilisé ?
 
 ### B.6 — Sûretés M3 (`M3 1.19` et `M3 1.93`)
 
 La règle « Mettre Y par défaut » est placée sous le titre « Identifiant technique
 d'échange du dépositaire ». Nous comprenons qu'elle concerne l'indicateur de présence
-dans TIGRE (`M3 1.93`). Pour le `M3 1.19` (IDTCA), le document indique « à définir ».
+dans TIGRE (`M3 1.93`). Pour le `M3 1.19` (IDTCA), le SFG indique « à définir ». Le
+mapping Corporate ne couvre pas le M3.
 
 **Question B.6 :** est-ce correct pour le `M3 1.93` ? Quelle est la règle pour le
 `M3 1.19` ?
@@ -364,8 +387,8 @@ aujourd'hui.
 
 ## D. Tables START du recouvrement — à valider
 
-Dans deux des quatre tables, les en-têtes ne correspondent pas aux données. Nous avons
-suivi les données et n'avons modifié aucune valeur.
+Dans deux des quatre tables, les en-têtes ne correspondent pas aux données. Le formulaire
+START contient les mêmes en-têtes. Nous avons suivi les données et n'avons modifié aucune valeur.
 
 | table | en-tête dans le document | ce que nous avons créé |
 |---|---|---|
@@ -387,21 +410,25 @@ Dans `RS_STATUT_RECOUVREMENT`, `CLOTURE` est traduit par `FENCE` ; on attendrait
 | donnée | état dans le document |
 |---|---|
 | E01 — modifications sur les données existantes | « fournies dans une 2éme version » |
-| `M1 500` / `A1 500` Plan Produit Liquidité | « Pas prêt » / « RG en cours de revue par le métier » |
+| `M1 500` / `A1 500` Plan Produit Liquidité | la règle est arrivée, mais le mapping la qualifie de « provisoire » |
 | `P3C 634` Indicateur Eligibilité CRR3-Art123-4 | « Pas prêt. RG à modifier » |
-| `RE_PLANPRODUIT_LIQUIDITE` | pas de valeur pour `SIG201`, `TRE100`, `TRE401`, `TRE504` |
+| `RE_PLANPRODUIT_LIQUIDITE` | « à completer par le metier » : pas de valeur pour `SIG201`, `TRE100`, `TRE401`, `TRE504` |
 | Mappings FPCR 500 et 512 | « Confirmer la valeur par défaut » |
 | FPCR : une table ou deux (corp et retail) | question ouverte ; nous en avons créé **une seule**, avec le champ `OBJ_MAITRE` (P1, P2 ou P3C) |
 
-**Question E :** avez-vous des dates prévisionnelles ? Et validez-vous une table FPCR
-unique ?
+Le formulaire START prévoit la mise en production le 01/05/2027, mais demande les tests
+pour le 15/01/**2026**.
+
+**Question E :** quand ces données seront-elles disponibles ? La date des tests est-elle
+le 15/01/2027 ? Et validez-vous une table FPCR unique ?
 
 ---
 
 ## F. Fichier template MERCA
 
 Le SFG indique « Ci-joint un fichier template de MERCA », mais le `.docx` que nous
-avons reçu ne contient que des images.
+avons reçu ne contient que des images. Les colonnes sont désormais connues (AY à BD) ;
+le fichier nous servirait à tester le chargement.
 
 **Question F :** pouvez-vous nous envoyer ce fichier ?
 
@@ -414,3 +441,32 @@ avons reçu ne contient que des images.
 | avant la table `RS_DIFF_AMORTISS` | « nommée RS_PRES_RECOUVREMENT » | `RS_DIFF_AMORTISS` |
 | avant la table `RS_STATUT_RECOUVREMENT` | « nommée RS_TYPE_RECOUVREMENT » | `RS_STATUT_RECOUVREMENT` |
 | CRR ADAPTE, création des champs | « Création des deux champs suivants » | il y a huit champs |
+
+---
+
+## H. Formulaire START : quelles tables créer ?
+
+Le formulaire ne contient pas la même liste que le SFG :
+
+| table | SFG | formulaire START |
+|---|---|---|
+| `RS_STATUT_RECOUVREMENT`, `RS_TYPE_RECOUVREMENT` | oui | oui |
+| `RS_PRES_RECOUVREMENT`, `RS_DIFF_AMORTISS` | oui | contenu présent, mais absentes de la « Synthèse » et sans description technique |
+| `RS_MODE_CALC_INT` | non | oui, avec contenu |
+| `RS_EXPO_FIN_DEVISE`, `RS_PLAN_ROLL_OUT` | non | structure présente, contenu absent |
+| `RS_PLANPRODUIT_LIQUIDITE` | non | contenu présent (325 lignes), sans description technique |
+
+Dans l'onglet `RS_PLANPRODUIT_LIQUIDITE`, trois points sont à corriger :
+
+- le code de la table est `0990-RB-KVTYRECO-0`, celui de `RS_TYPE_RECOUVREMENT` ; le bon
+  code semble être `RB 0990 Z8COPRLQ` ;
+- les colonnes portent les noms de `RS_TYPE_RECOUVREMENT` (`CODE_TYPE_REC`…) ;
+- `IGRPSMARTRED` apparaît deux fois, avec des libellés différents (« REDESCENTE » et
+  « REMONTEE »), ce qui empêche d'utiliser le code comme clé.
+
+**Question H :**
+
+1. Faut-il créer dans BTR et DDR les quatre tables qui ne figurent pas dans le SFG ?
+2. Pouvez-vous nous envoyer le contenu de `RS_EXPO_FIN_DEVISE` et `RS_PLAN_ROLL_OUT` ?
+3. Quels sont les noms de colonnes de `RS_PLANPRODUIT_LIQUIDITE`, et quel est le bon code
+   pour la seconde ligne `IGRPSMARTRED` ?

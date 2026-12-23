@@ -156,7 +156,7 @@ Medido no `pack_histo_crr.sql` de produção: das **76** procedures que enchem o
 | os **`.ctl`** do SQL\*Loader | o `745_CHARGEMENT_HISTO_9M_7ANS.sh` mostra que cada tabela tem um `$CTL/745_<TABELA>.ctl`, mas **não há nenhum `.ctl` no repositório** — nem para as 180 que já se carregam. Sem um exemplo real é adivinhar. **Pedir um à DSID.** |
 | os blocos de spool da **`SURETE_M3`**, **`CREDIT_P3`** e **`TIE_TIERS_C2`** | o package historiza-as a partir de `CRR.SURETE_M3`, `CRR.CREDIT_P3` e `CRR.TIE_TIERS_C2`, logo alguém escreve esses fluxos — mas não é nenhum dos spools que temos. **Falta o ficheiro.** |
 | as colunas do **E02** (P1/P2) | chegaram no SFG V3.0 de 21/12, mas as 14 linhas têm o `COLUMN_NAME` em branco e não dizem a tabela. Propusemos nomes à MOA a partir dos códigos técnicos da Notice V45.02 |
-| o **mapping do Corporate** (`…Corporate_V45.01 – mapping.xlsx`) | o SFG remete para ele e não está no repositório. O do Adapté está |
+| o **mapping do Corporate** | chegou em 23/12 (`…V45.01 - mapping_V3.xlsx`, nesta pasta), com tabelas e regras do P1/P2. O código ainda não o usa: faltam validar os nomes das colunas (pergunta A.1 à MOA) |
 | a historização do **MERCA** | o SFG manda historizar todos os dados novos, mas o package não tem `HIS_A1_DEGRADE_GMBH`: a tabela nunca foi historizada. Pergunta C.2 à MOA |
 | as colunas do **E01** | continuam prometidas para outra versão |
 | a **versão do fluxo a `"45"`** | por fazer. É o `44` da linha `echo "00;…;CRRA;44;…"` (e `CRRC;44;`) nos shells `030_CREATION_SPOOL_CRRADAP_vPACT.sh` e `030_CREATION_SPOOL_CRRCORP_vPACT.sh` |
