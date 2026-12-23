@@ -146,11 +146,24 @@ def main():
             print('   ALTER TABLE %s ADD, %d colunas, pela ordem do fluxo'
                   % (G.TABELA, len(cols)))
 
-    print('6) codificacao')
+    print('6) codificacao e fins de linha')
     if cod_n != cod_o:
         mal('o spool gerado esta em %s e a origem em %s' % (cod_n, cod_o))
     else:
-        print('   %-42s %s, como a origem' % (G.SPOOL_OUT, cod_n))
+        # Conta-se octeto a octeto, nao linha a linha: uma unica linha que
+        # perca o \r deixa o ficheiro de producao com fins de linha
+        # misturados, e nada no resto do validador da por isso.
+        bo = io.open(G.BASE, 'rb').read()
+        bn = io.open(G.SPOOL_OUT, 'rb').read()
+        if (bo.count(b'\r\n'), bo.count(b'\n')) != (bn.count(b'\r\n'),
+                                                    bn.count(b'\n')):
+            mal('os fins de linha mudaram: a origem tem %d CRLF em %d linhas '
+                'e o gerado tem %d CRLF em %d'
+                % (bo.count(b'\r\n'), bo.count(b'\n'),
+                   bn.count(b'\r\n'), bn.count(b'\n')))
+        else:
+            print('   %-42s %s, %d CRLF, como a origem'
+                  % (G.SPOOL_OUT, cod_n, bn.count(b'\r\n')))
     raw = io.open(G.DDL_OUT, 'rb').read()
     if raw.count(b'\r\n') != raw.count(b'\n'):
         mal('%s tem fins de linha soltos' % G.DDL_OUT)

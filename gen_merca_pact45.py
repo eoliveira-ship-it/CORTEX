@@ -181,9 +181,15 @@ def main():
         if int(m.group(2)) != larg:
             raise SystemExit('%s: o spool tem %s car. e o SFG pede %d'
                              % (a1, m.group(2), larg))
-        linhas[i] = ("%s%s||';'||%s-- %s%s%s"
+        # O \r VOLTA A POR-SE A MAO. A origem e CRLF, mas lemos com split('\n'),
+        # o que deixa o '\r' no fim de cada elemento -- e o \s*$ do regex acima
+        # come-o. Sem isto as 8 linhas reescritas ficavam em LF e o ficheiro de
+        # producao saia com fins de linha misturados. O ponto 6 do
+        # valida_merca_pact45.py conta-os.
+        cr = '\r' if linhas[i].endswith('\r') else ''
+        linhas[i] = ("%s%s||';'||%s-- %s%s%s%s"
                      % (m.group(1), expressao(col, tipo, larg), m.group(3),
-                        a1, m.group(5), MARCA))
+                        a1, m.group(5), MARCA, cr))
         feitos.append((a1, col))
 
     if len(feitos) != len(CAMPOS):
